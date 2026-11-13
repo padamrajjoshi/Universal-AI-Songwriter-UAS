@@ -696,3 +696,73 @@ class SongwritingEngine:
             "syllable_count": syl,
             "devanagari_approx": approx
         }
+
+    def audit_semantic_intent(
+        self,
+        original_lyrics: str,
+        revised_lyrics: str
+    ) -> Dict[str, Any]:
+        """Audit semantic invariance, polarity, and metaphors between original and revised lyrics (v2.4)."""
+        from uas.workflow.meaning import SemanticIntentAuditor
+        auditor = SemanticIntentAuditor()
+        return auditor.audit_semantic_intent(original_lyrics, revised_lyrics)
+
+    def generate_validation_package(
+        self,
+        framework: str = "native_speaker",
+        candidates: Optional[List[str]] = None,
+        export_format: str = "json"
+    ) -> str:
+        """Generate validation templates or package reports across v2.4 validation frameworks."""
+        import json
+        candidates = candidates or []
+        export_format = export_format.lower()
+        if framework == "native_speaker":
+            from uas.validation.native_speaker import NativeSpeakerValidationFramework
+            ns = NativeSpeakerValidationFramework()
+            if candidates:
+                item_list = [{"id": f"cand_{i+1}", "text": text} for i, text in enumerate(candidates)]
+                pkg = ns.generate_blind_review_package(item_list)
+                return json.dumps(pkg, ensure_ascii=False, indent=2)
+            elif export_format == "csv":
+                return ns.generate_csv_template()
+            elif export_format == "json":
+                return ns.generate_json_template()
+            else:
+                return json.dumps(ns.compute_validation_report(), ensure_ascii=False, indent=2)
+
+        elif framework == "real_beat":
+            from uas.validation.real_beat import RealBeatValidationFramework
+            rb = RealBeatValidationFramework()
+            if export_format == "csv":
+                return rb.generate_csv_template()
+            elif export_format == "json":
+                return rb.generate_json_template()
+            else:
+                return json.dumps(rb.evaluate_beat_compatibility(), ensure_ascii=False, indent=2)
+
+        elif framework == "human_creativity":
+            from uas.validation.human_creativity import HumanCreativityEvaluationFramework
+            hc = HumanCreativityEvaluationFramework()
+            if candidates:
+                item_list = [{"id": f"song_{i+1}", "text": text} for i, text in enumerate(candidates)]
+                pkg = hc.generate_blind_creativity_package(item_list)
+                return json.dumps(pkg, ensure_ascii=False, indent=2)
+            elif export_format == "csv":
+                return hc.generate_csv_template()
+            elif export_format == "json":
+                return hc.generate_json_template()
+            else:
+                return json.dumps(hc.compute_creativity_report(), ensure_ascii=False, indent=2)
+
+        elif framework == "unified_dashboard":
+            from uas.validation.dashboard import UnifiedValidationDashboard
+            dash = UnifiedValidationDashboard()
+            if export_format == "markdown":
+                return dash.to_markdown()
+            elif export_format == "csv":
+                return dash.to_csv()
+            else:
+                return dash.to_json()
+        else:
+            return json.dumps({"error": f"Unsupported framework: {framework}"})

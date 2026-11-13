@@ -167,6 +167,19 @@ def parse_args():
     # Command: modes
     subparsers.add_parser("modes", help="List all 16 supported Creative Songwriting Modes")
 
+    # Command: semantic-audit (v2.4)
+    sem_parser = subparsers.add_parser("semantic-audit", help="Audit semantic invariance, polarity, and metaphors between original and revised lyrics")
+    sem_parser.add_argument("--original", "-o", type=str, required=True, help="Original lyrics string or file path")
+    sem_parser.add_argument("--revised", "-r", type=str, required=True, help="Revised lyrics string or file path")
+    sem_parser.add_argument("--lang", type=str, default="nepali", choices=["nepali", "hindi", "english"], help="Language")
+
+    # Command: validate-package (v2.4)
+    pkg_parser = subparsers.add_parser("validate-package", help="Generate blind validation packages or unified dashboard reports across v2.4 frameworks")
+    pkg_parser.add_argument("--framework", "-f", type=str, default="native_speaker", choices=["native_speaker", "real_beat", "human_creativity", "unified_dashboard"], help="Validation framework")
+    pkg_parser.add_argument("--format", type=str, default="json", choices=["json", "csv", "markdown"], help="Output format")
+    pkg_parser.add_argument("--text", "-t", type=str, help="Optional lyric text/candidate to package")
+    pkg_parser.add_argument("--file", type=str, help="Optional path to lyric file")
+
     return parser.parse_args()
 
 
@@ -521,6 +534,43 @@ def main():
             print("  No direct matches found.")
         for item in res:
             print(f"  • {item['word']} ({item['syllables']} syl, rime: -{item['rhyme_key']}): {item['nuance']}")
+
+    elif args.command == "semantic-audit":
+        import os
+        orig = args.original
+        if os.path.isfile(orig):
+            with open(orig, "r", encoding="utf-8") as f:
+                orig = f.read()
+        rev = args.revised
+        if os.path.isfile(rev):
+            with open(rev, "r", encoding="utf-8") as f:
+                rev = f.read()
+        res = engine.audit_semantic_intent(orig, rev)
+        print("🧠 Semantic Intent & Invariant Audit:")
+        print(f"• Semantic Status : {res['semantic_status']}")
+        print(f"• Lexical Match   : {res['lexical_surface_similarity']:.1f}%")
+        print(f"• Summary         : {res['summary']}")
+        if res.get("issues"):
+            print("\n❌ Issues Detected:")
+            for issue in res["issues"]:
+                print(f"  • {issue}")
+        if res.get("warnings"):
+            print("\n⚠️  Warnings:")
+            for warn in res["warnings"]:
+                print(f"  • {warn}")
+        if res.get("requires_human_review"):
+            print(f"\n🔍 Human Review Required: {res.get('human_review_reason')}")
+
+    elif args.command == "validate-package":
+        import os
+        candidates = []
+        if args.text:
+            candidates.append(args.text)
+        elif args.file and os.path.isfile(args.file):
+            with open(args.file, "r", encoding="utf-8") as f:
+                candidates.append(f.read().strip())
+        res = engine.generate_validation_package(framework=args.framework, candidates=candidates, export_format=args.format)
+        print(res)
 
 
 if __name__ == "__main__":

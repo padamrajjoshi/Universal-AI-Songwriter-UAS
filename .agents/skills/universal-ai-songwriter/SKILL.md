@@ -88,6 +88,99 @@ UAS v2.4 introduces three dedicated human and audio evaluation frameworks to pre
 
 ---
 
+## Procedural Agent Execution & Tool-Routing Playbook (MCP Primary, CLI Fallback)
+
+### Primary Tool-Invocation Mandate
+The AI agent MUST NOT estimate or fabricate computational linguistics metrics (syllables, matras, tukbandi rhymes, phonetic friction, schwa deletion), musical grid timings (seconds per beat, bar durations, PPQ ticks), notation engraving, vocal safety parameters, or quality control scores using ungrounded LLM weights alone.
+
+**Operational Rules:**
+1. **Primary Route (MCP Server):** When connected to the `universal-ai-songwriter` MCP server, ALWAYS invoke the corresponding `uas_*` tool first.
+2. **Fallback Route (CLI Engine):** If operating in a standalone terminal, script, or environment without MCP tool binding, execute the equivalent `uas <subcommand>` CLI command via terminal execution.
+3. **Synthesis & Presentation:** Use the exact programmatic output returned by the MCP or CLI tool to ground all explanations, tables, lyrics, and production reports.
+
+### Intent → MCP Tool → CLI Fallback Routing Table
+
+| User Intent / Workflow Goal | MCP Tool (`universal-ai-songwriter`) | Primary Arguments & Schema Enums | CLI Fallback Command |
+| :--- | :--- | :--- | :--- |
+| **Full Song Composition** | `uas_write_song` | `idea` (str), `language` (`LanguageMode`), `genre` (`Genre`), `vocal` (`VocalArrangementType`) | `uas write --idea "..." --lang nepali --genre romantic` |
+| **4 Mukhada / Hook Archetypes** | `uas_mukhada_studio` | `concept` (str), `language` (`LanguageMode`), `genre` (`Genre`) | `uas mukhada --concept "..." --lang nepali` |
+| **Lyric Syllable, Matra & Rhyme Analysis** | `uas_analyze_lyrics` | `lyrics` (str), `language` (`LanguageMode`) | `uas analyze --text "..." --lang nepali` |
+| **Meaning-Preserving Lyric Polish** | `uas_improve_lyrics` | `lyrics` (str), `types` (list of `ImprovementType`), `language` (`LanguageMode`) | `uas improve --text "..." --types grammar_correction poetic_enhancement` |
+| **3-Tier Lyric Enhancement** | `uas_improve_lyrics_tiered` | `lyrics` (str), `level` (`light_polish`, `professional_refinement`, `creative_rewrite`), `language` (`LanguageMode`) | `uas improve --text "..." --level professional_refinement` |
+| **Poetic & Singable Translation** | `uas_translate_lyrics` | `lyrics` (str), `from_lang` (`LanguageMode`), `to_lang` (`LanguageMode`) | `uas translate --text "..." --from-lang nepali --to-lang english` |
+| **Genre & Fusion Recommendation** | `uas_recommend_genres` | `idea` (str), `language` (`LanguageMode`) | `uas genres --idea "..." --lang nepali` |
+| **Word-Level Melody & Timing Map** | `uas_map_melody` | `line` (str), `key` (str, e.g. "C"), `scale` (str), `bpm` (int) | `uas melody --line "..." --key C --bpm 90` |
+| **30-Point Music Direction Report** | `uas_generate_music_direction_sheet` | `idea` (str), `language` (`LanguageMode`), `genre` (`Genre`), `voice` (str) | `uas sheet --idea "..." --voice baritone` |
+| **Multi-Persona Prompts (Suno/Udio)** | `uas_multi_persona_prompts` | `idea` (str), `language` (`LanguageMode`), `genre` (`Genre`) | `uas prompts --idea "..."` |
+| **Export Standard MIDI (.mid)** | `uas_export_midi` | `chords` (str, e.g. "C,G,Am,F"), `output_path` (str), `bpm` (int) | `uas midi --chords "C,G,Am,F" --out output.mid --bpm 90` |
+| **Notation Rendering (Indian & Western)** | `uas_render_notation` | `line` (str), `notes` (str), `key` (str), `system` (`bhatkhande`, `paluskar`, `modern`, `western`) | `uas notation --line "..." --notes "S R G M" --system bhatkhande` |
+| **Complete 8-Format Score Package** | `uas_generate_score_package` | `title` (str), `line` (str), `notes` (str), `key` (str), `bpm` (int), `taal` (str) | `uas score --title "..." --line "..." --notes "..."` |
+| **Score & Vocal Tag Validation** | `uas_validate_notation` | `line` (str with tags), `notes` (str), `key` (str) | `uas validate-notation --line "..." --notes "..."` |
+| **MusicXML 3.1 Export** | `uas_export_musicxml` | `title` (str), `line` (str), `notes` (str), `key` (str), `output_path` (str) | `uas score --line "..." --notes "..." --musicxml output.xml` |
+| **Singer Voice Profile Lookup** | `uas_singer_profile` | `action` (`list`, `get`), `singer_id` (str) | `uas singer list` / `uas singer get --id ...` |
+| **Vocal Strain & Breath Safety Audit** | `uas_vocal_safety_check` | `line` (str), `notes` (str), `key` (str), `singer_id` (str), `bpm` (int) | `uas validate-notation --line "..." --notes "..."` |
+| **Multilingual Ratio Validation** | `uas_validate_language_ratio` | `lyrics` (str), `method` (`word`, `line`, `bar`, `section`) | `uas ratio --text "..." --method word` |
+| **Rap Flow Cadence & Multisyllabics** | `uas_analyze_rap_flow` | `verse_text` (str, newline-delimited), `bpm` (int), `genre` (str, e.g. "boom_bap") | `uas rap-flow --text "..." --bpm 92 --genre boom_bap` |
+| **11-Category Quality Control Audit** | `uas_audit_quality_control` | `lyrics` (str), `language` (`LanguageMode`), `bpm` (int) | `uas qc --text "..." --lang nepali --bpm 92` |
+| **Deep Semantic Intent & Invariant Audit** | `uas_audit_semantic_intent` | `original_lyrics` (str), `revised_lyrics` (str), `language` (`LanguageMode`) | `uas semantic-audit --original "..." --revised "..." --lang nepali` |
+| **Validation Package & Blind Review Generation** | `uas_generate_validation_package` | `framework` (`native_speaker`, `real_beat`, `human_creativity`, `unified_dashboard`), `candidates` (list of str), `export_format` (`json`, `csv`, `markdown`) | `uas validate-package --framework native_speaker --format json` |
+
+### Parameter & Enum Constraints
+- **`Genre`**: Strictly use lowercase snake_case values: `romantic`, `sad`, `heartbreak`, `love`, `separation`, `emotional`, `inspirational`, `motivational`, `devotional`, `spiritual`, `folk`, `pop`, `rock`, `indie`, `acoustic`, `classical`, `ghazal`, `cinematic`, `dance`, `rap`, `hip_hop`, `experimental`.
+- **`LanguageMode`**: `nepali`, `hindi`, `english`, `nepali_english`, `hindi_english`, `nepali_hindi`, `nepali_hindi_english`.
+- **`VocalArrangementType`**: `male_solo`, `female_solo`, `duet_alternating`, `call_and_response`.
+- **`ImprovementType`**: `grammar_correction`, `poetic_enhancement`, `syllable_meter_fix`, `rhyme_refinement`, `cultural_depth`, `modern_commercial_polish`.
+- **Rap Subgenres (`genre` in `uas_analyze_rap_flow`)**: `boom_bap`, `hardcore`, `conscious`, `storytelling`, `battle`, `trap`, `drill`, `melodic_rap`, `desi_hiphop`, `experimental`, `old_school`, `commercial`.
+
+---
+
+## Prompt Templates Integration (`prompts/`)
+
+UAS provides five specialized, production-tested prompt templates in [prompts/](file:///Users/pebiglobe/Project/Ne_Hi_En_Biling_Lyrics_Writing_Skills/.agents/skills/universal-ai-songwriter/prompts/). The agent should dynamically incorporate these templates to structure user interactions and creative deliverables:
+
+### 1. Concept Development ([concept_prompt.md](file:///Users/pebiglobe/Project/Ne_Hi_En_Biling_Lyrics_Writing_Skills/.agents/skills/universal-ai-songwriter/prompts/concept_prompt.md))
+- **When to Use:** When the user initiates a song from a raw idea, theme, or feeling without structured lyrics.
+- **Workflow:**
+  1. Call `uas_recommend_genres` to determine the top genres and authentic fusion potential.
+  2. Load `concept_prompt.md` to generate a concise 1-sentence Central Theme, 4 culturally evocative titles, narrative perspective (1st vs 3rd person), 3 sensory imagery anchors (visual, auditory, tactile), and a 7-part structural roadmap.
+
+### 2. Mukhada / Chorus Studio ([mukhada_prompt.md](file:///Users/pebiglobe/Project/Ne_Hi_En_Biling_Lyrics_Writing_Skills/.agents/skills/universal-ai-songwriter/prompts/mukhada_prompt.md))
+- **When to Use:** When the user seeks an unforgettable chorus, hook, or refrain before writing verses.
+- **Workflow:**
+  1. Call `uas_mukhada_studio` to obtain deterministic algorithmic variations and syllable distributions.
+  2. Load `mukhada_prompt.md` to formulate the 4 distinct creative archetypes:
+     - *Variation 1: Hook-First Pop Punch* (3-5 word immediate hook, AABB bounce)
+     - *Variation 2: Sugam Sangeet / Classical Soul* (Poetic Devanagari Tukbandi, melodic arch)
+     - *Variation 3: Cinematic Storyteller* (Introspective inquiry, dynamic build)
+     - *Variation 4: Acoustic Minimalist* (Unplugged, intimate, understated phrasing)
+  3. Present each variation with exact line syllables, rhyme scheme, and vocal delivery tips.
+
+### 3. Lyric Improvement & Polish ([improvement_prompt.md](file:///Users/pebiglobe/Project/Ne_Hi_En_Biling_Lyrics_Writing_Skills/.agents/skills/universal-ai-songwriter/prompts/improvement_prompt.md))
+- **When to Use:** When the user submits draft lyrics to improve singability, flow, meter, or grammar.
+- **Workflow:**
+  1. Call `uas_analyze_lyrics` and `uas_improve_lyrics_tiered` (or `uas_improve_lyrics`).
+  2. Load `improvement_prompt.md` and enforce the **STRICT GOLDEN RULE**: Never destroy the author's original poetic meaning, core metaphors, or emotional identity.
+  3. Output the 6-point standardized improvement report: Original Lyrics, Improved Lyrics, Transparent Explanations, Syllable & Meter Comparison, Alternative Word Suggestions, and Preserved Poetic Soul verification.
+
+### 4. Musical Poetic Translation ([translation_prompt.md](file:///Users/pebiglobe/Project/Ne_Hi_En_Biling_Lyrics_Writing_Skills/.agents/skills/universal-ai-songwriter/prompts/translation_prompt.md))
+- **When to Use:** When adapting lyrics between Nepali, Hindi, and English.
+- **Workflow:**
+  1. Call `uas_translate_lyrics`.
+  2. Load `translation_prompt.md` and enforce that translation is NEVER literal word-for-word.
+  3. Format output with: Poetic & Singable Translation (preserving meter and natural end rhymes), Literal Translation (for meaning verification), Musical Adaptations Made (explaining lyrical choices), and Rhythm Preservation Score.
+
+### 5. Suno & Udio Production Generation ([suno_udio_prompt.md](file:///Users/pebiglobe/Project/Ne_Hi_En_Biling_Lyrics_Writing_Skills/.agents/skills/universal-ai-songwriter/prompts/suno_udio_prompt.md))
+- **When to Use:** When preparing finalized lyrics for generation in AI audio engines (Suno, Udio) or studio recording.
+- **Workflow:**
+  1. Call `uas_multi_persona_prompts` and `uas_audit_quality_control`.
+  2. Load `suno_udio_prompt.md` to generate the four-part release package:
+     - *Clean Lyrics Block:* Marked strictly with clean structural headings (`[Chorus / मुखडा]`, `[Verse 1 / अंतरा]`, `[Bridge]`).
+     - *Suno/Udio Prompt String:* Concise prompt text for the "Style of Music" box (genre, instrumentation, vocal tone, BPM, emotional atmosphere).
+     - *Performance Cue Lyrics:* Embedded bracketed cues (`[Male Lead]`, `[Female Harmony]`, `[Instrumental Drop]`, `[Fade Out]`).
+     - *Producer Cheat Sheet:* Musical Key, Scale, Tempo (BPM), Taal/Groove, and vocal dynamic arc.
+
+---
+
 ## CLI Subcommands
 
 ```bash

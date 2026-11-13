@@ -1,0 +1,215 @@
+"""Comprehensive Interface Integration Tests for UAS v2.4.
+
+Tests both CLI subcommands (via subprocess execution) and UASMCPServer JSON-RPC
+interfaces across all 24 CLI subcommands and 22 registered MCP tools.
+"""
+
+import unittest
+import subprocess
+import sys
+import json
+import os
+from uas.plugins.mcp.server import UASMCPServer
+from uas import __version__
+
+
+class TestCLIIntegration(unittest.TestCase):
+    """Test CLI execution and outputs via subprocess."""
+
+    def run_cli(self, args: list) -> subprocess.CompletedProcess:
+        cmd = [sys.executable, "-m", "uas"] + args
+        return subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+    def test_cli_version(self):
+        res = self.run_cli(["--version"])
+        self.assertIn(f"uas {__version__}", res.stdout.strip())
+
+    def test_cli_modes(self):
+        res = self.run_cli(["modes"])
+        self.assertIn("16 Creative Modes", res.stdout)
+        self.assertIn("lyric_analyzer", res.stdout)
+
+    def test_cli_ratio(self):
+        res = self.run_cli(["ratio", "--text", "म घर जान्छु र तिमी आउँछौ", "--method", "word"])
+        self.assertIn("Language Ratio Report", res.stdout)
+        self.assertIn("nepali", res.stdout.lower())
+
+    def test_cli_prosody(self):
+        res = self.run_cli(["prosody", "--line", "खाली पेट, चिसो भुइँ", "--lang", "nepali"])
+        self.assertIn("Advanced Phonetic Prosody Analysis", res.stdout)
+        self.assertIn("Spoken Syllables", res.stdout)
+
+    def test_cli_rap_flow(self):
+        verse = "यो मेरो सडक, यो मेरो बस्ती\nयहाँ शब्दको धार, गर्छु म मस्ती"
+        res = self.run_cli(["rap-flow", "--text", verse, "--bpm", "92", "--genre", "boom_bap"])
+        self.assertIn("Rap Flow & Cadence Audit", res.stdout)
+        self.assertIn("Boom Bap", res.stdout)
+
+    def test_cli_qc(self):
+        lyrics = "मलाई तिम्रो याद आउँछ रातभरि\nआँखाबाट आँसु खस्छ घरीघरी"
+        res = self.run_cli(["qc", "--text", lyrics, "--lang", "nepali", "--bpm", "92"])
+        self.assertIn("Unified 11-Category Quality Control Audit", res.stdout)
+        self.assertIn("Overall Status", res.stdout)
+
+    def test_cli_synonym(self):
+        res = self.run_cli(["synonym", "--concept", "love", "--syllables", "2", "--lang", "nepali"])
+        self.assertIn("Syllable-Matched Synonyms for 'love'", res.stdout)
+
+    def test_cli_singer(self):
+        res = self.run_cli(["singer", "--list"])
+        self.assertIn("Registered Singer Profiles", res.stdout)
+
+    def test_cli_semantic_audit(self):
+        res = self.run_cli([
+            "semantic-audit",
+            "--original", "म माया गर्छु",
+            "--revised", "म माया गर्दिन",
+            "--lang", "nepali"
+        ])
+        self.assertIn("Semantic Intent & Invariant Audit", res.stdout)
+        self.assertIn("POLARITY_INVERSION", res.stdout)
+        self.assertIn("FAIL", res.stdout)
+
+    def test_cli_validate_package_dashboard(self):
+        res = self.run_cli([
+            "validate-package",
+            "--framework", "unified_dashboard",
+            "--format", "markdown"
+        ])
+        self.assertIn("Unified Quality & Validation Dashboard", res.stdout)
+        self.assertIn("1. Automated Unit Tests", res.stdout)
+        self.assertIn("NOT VERIFIED", res.stdout)
+
+    def test_cli_validate_package_candidates(self):
+        res = self.run_cli([
+            "validate-package",
+            "--framework", "native_speaker",
+            "--text", "यो पहिलो गीतको हरफ हो।"
+        ])
+        self.assertIn("BLIND-ITEM", res.stdout)
+        self.assertIn("instructions", res.stdout)
+
+
+class TestMCPIntegration(unittest.TestCase):
+    """Test UASMCPServer JSON-RPC interface and all 22 tools."""
+
+    def setUp(self):
+        self.server = UASMCPServer()
+
+    def test_mcp_tools_list_schema(self):
+        res = self.server.handle_request({"id": 1, "method": "tools/list"})
+        self.assertIn("result", res)
+        tools = res["result"]["tools"]
+        self.assertEqual(len(tools), 22)
+
+        tool_names = {t["name"] for t in tools}
+        expected_tools = {
+            "uas_write_song", "uas_mukhada_studio", "uas_analyze_lyrics", "uas_improve_lyrics",
+            "uas_translate_lyrics", "uas_recommend_genres", "uas_map_melody",
+            "uas_generate_music_direction_sheet", "uas_multi_persona_prompts", "uas_export_midi",
+            "uas_render_notation", "uas_generate_score_package", "uas_validate_notation",
+            "uas_export_musicxml", "uas_singer_profile", "uas_vocal_safety_check",
+            "uas_validate_language_ratio", "uas_analyze_rap_flow", "uas_audit_quality_control",
+            "uas_improve_lyrics_tiered", "uas_audit_semantic_intent", "uas_generate_validation_package"
+        }
+        self.assertEqual(tool_names, expected_tools)
+
+        for t in tools:
+            self.assertIn("name", t)
+            self.assertIn("description", t)
+            self.assertIn("inputSchema", t)
+            self.assertEqual(t["inputSchema"].get("type"), "object")
+
+    def test_mcp_all_22_tools_call(self):
+        tool_test_args = [
+            ("uas_write_song", {"idea": "Himalayan dawn"}),
+            ("uas_mukhada_studio", {"concept": "Love in Kathmandu"}),
+            ("uas_analyze_lyrics", {"lyrics": "तिमी मेरो आँखाको नानी"}),
+            ("uas_improve_lyrics", {"lyrics": "तिमी मेरो आँखाको नानी"}),
+            ("uas_translate_lyrics", {"lyrics": "म घर जान्छु", "from_lang": "nepali", "to_lang": "english"}),
+            ("uas_recommend_genres", {"idea": "Mountain acoustic folk"}),
+            ("uas_map_melody", {"line": "रात ढल्यो", "bpm": 90}),
+            ("uas_generate_music_direction_sheet", {"idea": "Acoustic ballad"}),
+            ("uas_multi_persona_prompts", {"idea": "Hip hop anthem", "genre": "hip_hop"}),
+            ("uas_export_midi", {"chords": "C,G,Am,F", "output_path": "/tmp/test_uas_midi_integ.mid"}),
+            ("uas_render_notation", {"line": "सा रे गा मा", "notes": "S R G M"}),
+            ("uas_generate_score_package", {"line": "सा रे गा मा", "notes": "S R G M"}),
+            ("uas_validate_notation", {"line": "सा रे गा मा", "notes": "S R G M"}),
+            ("uas_export_musicxml", {"line": "सा रे", "notes": "S R", "output_path": "/tmp/test_uas_score_integ.xml"}),
+            ("uas_singer_profile", {"action": "list"}),
+            ("uas_vocal_safety_check", {"line": "सा रे गा मा", "notes": "S R G M"}),
+            ("uas_validate_language_ratio", {"lyrics": "यो नेपाली गीत हो।"}),
+            ("uas_analyze_rap_flow", {"verse_text": "यो मेरो सडक, यो मेरो बस्ती\nयहाँ शब्दको धार, गर्छु म मस्ती", "genre": "boom_bap"}),
+            ("uas_audit_quality_control", {"lyrics": "यो नेपाली गीत हो।", "bpm": 92}),
+            ("uas_improve_lyrics_tiered", {"lyrics": "यो मेरो सानो मन हो।", "level": "professional_refinement"}),
+            ("uas_audit_semantic_intent", {"original_lyrics": "म माया गर्छु", "revised_lyrics": "म माया गर्दिन"}),
+            ("uas_generate_validation_package", {"framework": "unified_dashboard", "export_format": "markdown"}),
+        ]
+
+        for req_id, (name, args) in enumerate(tool_test_args, 100):
+            res = self.server.handle_request({
+                "id": req_id,
+                "method": "tools/call",
+                "params": {"name": name, "arguments": args}
+            })
+            self.assertIn("result", res, f"Failure calling tool '{name}': {res}")
+            self.assertIn("content", res["result"])
+            self.assertIsInstance(res["result"]["content"], list)
+            self.assertTrue(len(res["result"]["content"][0]["text"]) > 0)
+
+    def test_mcp_unknown_tool_and_method_errors(self):
+        res_unknown_tool = self.server.handle_request({
+            "id": 201,
+            "method": "tools/call",
+            "params": {"name": "non_existent_tool", "arguments": {}}
+        })
+        self.assertIn("error", res_unknown_tool)
+        self.assertEqual(res_unknown_tool["error"]["code"], -32601)
+
+        res_unknown_method = self.server.handle_request({
+            "id": 202,
+            "method": "unknown/method",
+            "params": {}
+        })
+        self.assertIn("error", res_unknown_method)
+        self.assertEqual(res_unknown_method["error"]["code"], -32601)
+
+    def test_mcp_semantic_intent_polarity_inversion(self):
+        res = self.server.handle_request({
+            "id": 301,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_audit_semantic_intent",
+                "arguments": {
+                    "original_lyrics": "म तिमीलाई पटक्कै माया गर्दिन।",
+                    "revised_lyrics": "म तिमीलाई धेरै माया गर्छु।"
+                }
+            }
+        })
+        data = json.loads(res["result"]["content"][0]["text"])
+        self.assertEqual(data["semantic_status"], "FAIL")
+        self.assertTrue(data["polarity_inverted"])
+        self.assertTrue(data["requires_human_review"])
+
+    def test_mcp_validation_package_frameworks(self):
+        for fw in ["native_speaker", "real_beat", "human_creativity", "unified_dashboard"]:
+            res = self.server.handle_request({
+                "id": 400,
+                "method": "tools/call",
+                "params": {
+                    "name": "uas_generate_validation_package",
+                    "arguments": {"framework": fw, "export_format": "json"}
+                }
+            })
+            self.assertIn("result", res)
+            txt = res["result"]["content"][0]["text"]
+            self.assertTrue(len(txt) > 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

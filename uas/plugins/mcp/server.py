@@ -8,7 +8,7 @@ import sys
 import json
 from typing import Dict, Any
 from uas.core.engine import SongwritingEngine
-from uas.core.enums import LanguageMode, Genre, VocalArrangementType, ImprovementType
+from uas.core.enums import LanguageMode, Genre, VocalArrangementType, ImprovementType, CreativeMode
 
 
 class UASMCPServer:
@@ -76,8 +76,8 @@ class UASMCPServer:
                     "type": "object",
                     "properties": {
                         "lyrics": {"type": "string", "description": "Lyrics to translate"},
-                        "from_lang": {"type": "string", "default": "nepali"},
-                        "to_lang": {"type": "string", "default": "english"}
+                        "from_lang": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"},
+                        "to_lang": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "english"}
                     },
                     "required": ["lyrics"]
                 }
@@ -264,7 +264,7 @@ class UASMCPServer:
                     "type": "object",
                     "properties": {
                         "lyrics": {"type": "string", "description": "Lyrics to audit"},
-                        "language": {"type": "string", "default": "nepali"},
+                        "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"},
                         "bpm": {"type": "integer", "default": 92}
                     },
                     "required": ["lyrics"]
@@ -278,9 +278,48 @@ class UASMCPServer:
                     "properties": {
                         "lyrics": {"type": "string", "description": "Lyrics to enhance"},
                         "level": {"type": "string", "enum": ["light_polish", "professional_refinement", "creative_rewrite"], "default": "professional_refinement"},
-                        "language": {"type": "string", "default": "nepali"}
+                        "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"}
                     },
                     "required": ["lyrics"]
+                }
+            },
+            {
+                "name": "uas_audit_semantic_intent",
+                "description": "Audit semantic invariance, polarity, and metaphors between original and revised lyrics (v2.4).",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "original_lyrics": {"type": "string", "description": "Original lyric phrase or song"},
+                        "revised_lyrics": {"type": "string", "description": "Revised, translated, or improved lyric phrase"},
+                        "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"}
+                    },
+                    "required": ["original_lyrics", "revised_lyrics"]
+                }
+            },
+            {
+                "name": "uas_generate_validation_package",
+                "description": "Generate validation templates or package reports across v2.4 validation frameworks (v2.4).",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "framework": {
+                            "type": "string",
+                            "enum": ["native_speaker", "real_beat", "human_creativity", "unified_dashboard"],
+                            "default": "native_speaker",
+                            "description": "Validation framework to target"
+                        },
+                        "candidates": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Optional list of lyric candidate strings to package for blind review"
+                        },
+                        "export_format": {
+                            "type": "string",
+                            "enum": ["json", "csv", "markdown"],
+                            "default": "json",
+                            "description": "Export format for package or report"
+                        }
+                    }
                 }
             }
         ]
@@ -555,6 +594,27 @@ class UASMCPServer:
                         "jsonrpc": "2.0",
                         "id": req_id,
                         "result": {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False, indent=2, default=str)}]}
+                    }
+
+                elif tool_name == "uas_audit_semantic_intent":
+                    orig = args["original_lyrics"]
+                    rev = args["revised_lyrics"]
+                    res = self.engine.audit_semantic_intent(orig, rev)
+                    return {
+                        "jsonrpc": "2.0",
+                        "id": req_id,
+                        "result": {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False, indent=2, default=str)}]}
+                    }
+
+                elif tool_name == "uas_generate_validation_package":
+                    fw = args.get("framework", "native_speaker")
+                    cand = args.get("candidates", [])
+                    fmt = args.get("export_format", "json")
+                    res_str = self.engine.generate_validation_package(framework=fw, candidates=cand, export_format=fmt)
+                    return {
+                        "jsonrpc": "2.0",
+                        "id": req_id,
+                        "result": {"content": [{"type": "text", "text": res_str}]}
                     }
 
                 return {

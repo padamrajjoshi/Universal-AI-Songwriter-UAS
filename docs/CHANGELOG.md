@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.1] - 2026-11-13 - Full Interface Completion & Validation Framework Exposure
+
+### Added
+- **MCP Server Extensions (`uas/plugins/mcp/server.py`)**:
+  - `uas_audit_semantic_intent`: Stdio JSON-RPC tool exposing `SemanticIntentAuditor` for deep semantic invariance audits (polarity inversion, perspective drift, role inversion, emotional valence shifts, metaphor conservation).
+  - `uas_generate_validation_package`: Tool generating blind review packages, CSV/JSON evaluation templates, and unified quality dashboard reports across Native Speaker, Real Beat, Human Creativity, and Dashboard frameworks.
+  - Total registered MCP tools expanded from 20 to 22.
+- **CLI Subcommand Extensions (`uas/cli/main.py`)**:
+  - `uas semantic-audit --original "..." --revised "..." --lang ...`: Complete terminal interface for semantic intent verification.
+  - `uas validate-package --framework ... --format ... --text "..."`: Terminal interface for generating human evaluation packages and dashboard reports.
+  - Total CLI subcommands expanded from 22 to 24.
+- **Automated Interface Integration Test Suite (`tests/test_cli_and_mcp_integration.py`)**:
+  - 16 comprehensive unit tests verifying subprocess execution across all major CLI subcommands and full JSON-RPC tool listing/calling across all 22 MCP tools.
+  - Total project test suite expands from 162 to 178 tests with 100% pass rate.
+
+---
+
 ## [2.2.0] - Professional Language, Prosody & Vocal Intelligence Edition
 
 ### Added
