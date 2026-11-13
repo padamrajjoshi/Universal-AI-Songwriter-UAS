@@ -20,6 +20,17 @@ class TempoEngine:
         "ghazal": (65, 82, "4/4", "Slow meditative Keharwa or Dadra taal allowing delicate vocal meend"),
         "sufi": (90, 130, "4/4", "Hypnotic accelerando building from reverent contemplation to ecstatic trance"),
         "r&b": (70, 92, "4/4", "Laid-back swung feel with heavy syncopated snare on the third beat"),
+        "r_and_b": (70, 92, "4/4", "Laid-back swung feel with heavy syncopated snare on the third beat"),
+        "egyptian": (84, 108, "4/4", "Hypnotic Maqsum/Baladi rhythm with ornate microtonal phrasing and crisp Darbuka doum-taks"),
+        "arabic": (82, 105, "4/4", "Traditional Maqam pulse with spacious melodic taqsim flourishes and rich percussion"),
+        "maqam": (80, 104, "4/4", "Expressive Middle Eastern pulse allowing ornate vocal and instrumental ornamentation"),
+        "celtic": (108, 128, "6/8", "Lively Irish jig or driving Scottish reel with lilting modal swing"),
+        "flamenco": (95, 122, "4/4", "Passionate syncopated compás with intense rhythmic rasgueado and palmas accents"),
+        "bossa_nova": (118, 136, "4/4", "Subtle, suave Brazilian syncopated guitar groove with light whispering percussion"),
+        "afrobeats": (98, 116, "4/4", "Bouncy syncopated West African 3:2 groove with rich log-drum bassline and shaker"),
+        "country": (82, 112, "4/4", "Steady two-step acoustic train beat with acoustic strumming and slide guitar"),
+        "hip_hop": (85, 96, "4/4", "Heavy unquantized boom-bap swing with hard-hitting kick and crisp snare"),
+        "boom_bap": (85, 96, "4/4", "Raw street boom-bap pulse with heavy 808/acoustic kick and neck-snapping snare"),
         "cinematic": (60, 90, "4/4", "Sweeping orchestral momentum, expansive dynamic crescendos"),
         "ambient": (55, 75, "4/4", "Floating atmospheric pulse without aggressive percussive transients")
     }
@@ -60,8 +71,24 @@ class TempoEngine:
         range_data = self.GENRE_TEMPO_RANGES.get(g_clean)
 
         if not range_data:
-            # Fallback search
-            if "ballad" in g_clean or "sad" in mood.lower():
+            # Substring and cultural style matching
+            if any(w in g_clean for w in ["egypt", "arab", "maqam", "middle_east", "hijaz"]):
+                range_data = self.GENRE_TEMPO_RANGES["egyptian"]
+            elif any(w in g_clean for w in ["celt", "irish", "scottish"]):
+                range_data = self.GENRE_TEMPO_RANGES["celtic"]
+            elif any(w in g_clean for w in ["flamenc", "spanish", "andalusian"]):
+                range_data = self.GENRE_TEMPO_RANGES["flamenco"]
+            elif any(w in g_clean for w in ["bossa", "brazilian", "samba"]):
+                range_data = self.GENRE_TEMPO_RANGES["bossa_nova"]
+            elif any(w in g_clean for w in ["afro", "amapiano"]):
+                range_data = self.GENRE_TEMPO_RANGES["afrobeats"]
+            elif any(w in g_clean for w in ["country", "bluegrass", "americana"]):
+                range_data = self.GENRE_TEMPO_RANGES["country"]
+            elif any(w in g_clean for w in ["r_and_b", "rnb", "soul"]):
+                range_data = self.GENRE_TEMPO_RANGES["r_and_b"]
+            elif any(w in g_clean for w in ["hip_hop", "rap", "boom_bap"]):
+                range_data = self.GENRE_TEMPO_RANGES["hip_hop"]
+            elif "ballad" in g_clean or "sad" in mood.lower():
                 range_data = self.GENRE_TEMPO_RANGES["pop_ballad"]
             elif "folk" in g_clean:
                 range_data = self.GENRE_TEMPO_RANGES["folk"]

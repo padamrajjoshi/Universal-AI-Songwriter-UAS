@@ -14,14 +14,36 @@ class SunoUdioExporter:
 
     def generate_style_prompt(self, song: Song) -> str:
         """Create the style of music prompt for Suno / Udio text box."""
-        genres_str = ", ".join(g.value.capitalize() for g in song.genres)
+        custom_genre = song.metadata.get("custom_genre") if hasattr(song, "metadata") and song.metadata else None
+        if custom_genre:
+            genres_str = custom_genre.replace("_", " ").title()
+        else:
+            genres_str = ", ".join(g.value.capitalize() for g in song.genres)
         lang_str = song.language_mode.display_name
         vocal_str = song.vocal_arrangement.value.replace("_", " ").title()
         bpm_str = f"{song.suggested_tempo_bpm} BPM" if song.suggested_tempo_bpm else "Mid-tempo"
         key_str = song.suggested_key or "Melodic"
 
+        # Check musical style first (cross-cultural priority)
+        style_context = f"{genres_str} {song.concept} {song.central_theme}".lower()
         instruments = []
-        if "nepali" in song.language_mode.value or "folk" in [g.value for g in song.genres]:
+        if any(w in style_context for w in ["egypt", "arab", "maqam", "middle_east", "hijaz"]):
+            instruments.extend(["Oud", "Darbuka (Doumbek)", "Qanun", "Ney flute", "Riq", "Warm strings"])
+        elif any(w in style_context for w in ["celt", "irish", "scottish"]):
+            instruments.extend(["Uilleann pipes", "Tin whistle", "Bodhrán", "Fiddle", "Acoustic guitar"])
+        elif any(w in style_context for w in ["flamenc", "spanish", "andalusian"]):
+            instruments.extend(["Flamenco nylon guitar", "Cajón", "Palmas (handclaps)", "Spanish bass"])
+        elif any(w in style_context for w in ["bossa", "brazilian", "samba"]):
+            instruments.extend(["Nylon acoustic guitar", "Surdo", "Pandeiro", "Warm Rhodes piano", "Upright bass"])
+        elif any(w in style_context for w in ["afro", "amapiano"]):
+            instruments.extend(["Log drum 808 bass", "Congas", "African shaker", "Muted electric guitar", "Warm brass"])
+        elif any(w in style_context for w in ["country", "bluegrass", "americana"]):
+            instruments.extend(["Acoustic guitar", "Pedal steel guitar", "Fiddle", "Banjo", "Upright bass", "Brushed drums"])
+        elif any(w in style_context for w in ["r_and_b", "rnb", "soul"]):
+            instruments.extend(["Smooth Rhodes piano", "Warm 808 sub-bass", "Crisp snare", "Muted guitar", "Silky vocal harmonies"])
+        elif any(w in style_context for w in ["hip_hop", "boom_bap", "rap"]):
+            instruments.extend(["Heavy boom-bap drums", "Vintage vinyl chops", "Warm acoustic bassline", "Clean scratch cuts"])
+        elif "nepali" in song.language_mode.value or "folk" in [g.value for g in song.genres]:
             instruments.extend(["Bansuri flute", "Acoustic guitar", "Soft Madal groove", "Warm strings"])
         elif "hindi" in song.language_mode.value or "ghazal" in [g.value for g in song.genres]:
             instruments.extend(["Acoustic guitar", "Piano", "Subtle Tabla", "Soulful Sarangi", "Violin section"])

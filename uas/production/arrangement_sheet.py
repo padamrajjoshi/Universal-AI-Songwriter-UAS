@@ -39,15 +39,21 @@ class MusicDirectionReportGenerator:
         singer_voice_type: str = "baritone"
     ) -> str:
         """Produce the exhaustive 30-point Music Direction Sheet."""
-        primary_genre_str = song.genres[0].value.capitalize() if song.genres else "Romantic Pop"
+        custom_genre = song.metadata.get("custom_genre") if hasattr(song, "metadata") and song.metadata else None
+        if custom_genre:
+            primary_genre_str = custom_genre.replace("_", " ").title()
+        else:
+            primary_genre_str = song.genres[0].value.capitalize() if song.genres else "Romantic Pop"
         lang_str = song.language_mode.display_name
+
+        style_hint = f"{primary_genre_str} {song.concept} {song.central_theme}".lower()
 
         # 1-10 Composition metrics
         tempo_info = self.tempo_engine.recommend_tempo_and_meter(primary_genre_str, song.mood)
         bpm = song.suggested_tempo_bpm or tempo_info["suggested_bpm"]
         time_sig = song.time_signature or tempo_info["time_signature"]
         taal_info = self.taal_engine.get_taal_for_genre(primary_genre_str, time_sig)
-        scale_info = self.scale_engine.recommend_scale_and_key(song.mood, singer_voice_type)
+        scale_info = self.scale_engine.recommend_scale_and_key(song.mood, singer_voice_type, style=primary_genre_str)
         key = song.suggested_key or scale_info["recommended_key"]
         root_pitch = key.split()[0]
         chord_info = self.chord_engine.get_song_chord_sheet(root_pitch, song.mood)
@@ -55,7 +61,34 @@ class MusicDirectionReportGenerator:
         v_raw = song.vocal_arrangement.value if hasattr(song.vocal_arrangement, 'value') else str(song.vocal_arrangement)
         vocal_display = v_raw.replace('_', ' ').title()
         first_line = song.sections[0].lines[0].text if song.sections and song.sections[0].lines else "तिम्रो माया"
-        word_mapping = self.melody_mapper.map_line_melody(first_line, root_pitch, "major", bpm)
+        resolved_scale = "hijaz" if any(w in style_hint for w in ["egypt", "arab", "maqam", "hijaz"]) else ("dorian" if any(w in style_hint for w in ["celt", "irish"]) else ("phrygian" if any(w in style_hint for w in ["flamenc"]) else "major"))
+        word_mapping = self.melody_mapper.map_line_melody(first_line, root_pitch, resolved_scale, bpm)
+
+        # Style-tailored instrumentation and arrangement
+        if any(w in style_hint for w in ["egypt", "arab", "maqam", "middle_east", "hijaz"]):
+            inst_text = "Oud, Darbuka (Doumbek), Qanun, Ney Flute, Riq, Middle Eastern Strings"
+            intro_text = "Intimate Oud solo & haunting Ney motif with gentle Darbuka pickup (4–8 bars)"
+        elif any(w in style_hint for w in ["celt", "irish", "scottish"]):
+            inst_text = "Uilleann Pipes, Tin Whistle, Bodhrán, Fiddle, Acoustic Guitar"
+            intro_text = "Acoustic fingerpicking & atmospheric tin whistle reel motif (4–8 bars)"
+        elif any(w in style_hint for w in ["flamenc", "spanish"]):
+            inst_text = "Flamenco Nylon Guitar, Cajón, Palmas, Spanish Bass"
+            intro_text = "Fast rhythmic rasgueado guitar flourish & crisp cajón slap (4–8 bars)"
+        elif any(w in style_hint for w in ["bossa", "brazilian"]):
+            inst_text = "Nylon Acoustic Guitar, Surdo, Pandeiro, Rhodes Piano, Upright Bass"
+            intro_text = "Mellow syncopated nylon guitar chords & soft brush snare (4–8 bars)"
+        elif any(w in style_hint for w in ["afro", "amapiano"]):
+            inst_text = "Log Drum 808 Bass, Congas, Shaker, Muted Electric Guitar, Horns"
+            intro_text = "Syncopated shaker & bouncy log-drum bassline drop (4–8 bars)"
+        elif "nepali" in song.language_mode.value or "folk" in primary_genre_str.lower():
+            inst_text = "Madal / Tabla, Acoustic Guitar, Piano, Bansuri, Bass, Ambient Strings"
+            intro_text = "Acoustic fingerpicking & soft bansuri motif (4–8 bars)"
+        elif "hindi" in song.language_mode.value or "ghazal" in primary_genre_str.lower():
+            inst_text = "Acoustic Guitar, Piano, Subtle Tabla, Soulful Sarangi, Violin Section"
+            intro_text = "Subtle harmonium swell & poignant sarangi melody (4–8 bars)"
+        else:
+            inst_text = "Clean Electric Guitar, Intimate Piano, Warm Sub-Bass, Crisp Drums"
+            intro_text = "Atmospheric guitar swell & intimate piano chords (4–8 bars)"
 
         # AI prompt
         ai_suno = self.ai_prompt_engine.generate_suno_package(song, key, bpm)
@@ -84,12 +117,12 @@ class MusicDirectionReportGenerator:
     • Rationale: {chord_info['harmonic_rationale']} [EXACT DATA]
 12. VOCAL RANGE REQUIREMENT: Comfortable range: {scale_info['comfortable_vocal_range']} [RECOMMENDATION]
 13. VOCAL ARRANGEMENT:      {vocal_display} [EXACT DATA]
-14. INTRO ARRANGEMENT:      Acoustic fingerpicking & soft bansuri motif (4–8 bars) [RECOMMENDATION]
+14. INTRO ARRANGEMENT:      {intro_text} [RECOMMENDATION]
 15. VERSE ARRANGEMENT:      Sparse rhythm, centered vocal, speech-level storytelling [RECOMMENDATION]
 16. CHORUS ARRANGEMENT:     Full frequency bed, driving percussion, double-tracked vocal harmonies [RECOMMENDATION]
 17. BRIDGE ARRANGEMENT:     Dramatic departure, high strings swell, sudden drop before last Chorus [RECOMMENDATION]
 18. OUTRO ARRANGEMENT:      Echoing vocal catchphrase fading into acoustic decay [RECOMMENDATION]
-19. INSTRUMENTATION:        Madal / Tabla, Acoustic Guitar, Piano, Bansuri, Bass, Ambient Strings [RECOMMENDATION]
+19. INSTRUMENTATION:        {inst_text} [RECOMMENDATION]
 20. MELODIC CONTOUR:        Verse (Stepwise Wave) -> Pre-Chorus (Ascending) -> Chorus (Arch / Climax) [EXACT DATA]
 21. SARGAM NOTE FLAVOR:     Aroha: {scale_info['indian_raga']['aroha']} | Pakad: {scale_info['indian_raga']['pakad']} [EXACT DATA]
 22. WORD-LEVEL NOTE DURATION:

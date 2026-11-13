@@ -94,6 +94,34 @@ class TestCLIIntegration(unittest.TestCase):
         self.assertIn("BLIND-ITEM", res.stdout)
         self.assertIn("instructions", res.stdout)
 
+    def test_cli_custom_genres(self):
+        # 1. Test CLI write with custom genre r_and_b
+        res_write = self.run_cli(["write", "--idea", "Late night R&B", "--lang", "english", "--genre", "r_and_b", "--format", "suno"])
+        self.assertIn("R And B", res_write.stdout)
+
+        # 2. Test CLI mukhada with custom genre country
+        res_mukhada = self.run_cli(["mukhada", "--concept", "Country road romance", "--genre", "country"])
+        self.assertIn("MUKHADA CREATION STUDIO", res_mukhada.stdout)
+
+        # 3. Test CLI prompts with custom fusion genre lok_pop_fusion
+        res_prompts = self.run_cli(["prompts", "--idea", "Himalayan groove", "--genre", "lok_pop_fusion"])
+        self.assertIn("Lok Pop Fusion", res_prompts.stdout)
+
+    def test_cli_cross_cultural_egyptian_maqam(self):
+        # 1. Test CLI sheet with Egyptian Maqam in Nepali
+        res_sheet = self.run_cli(["sheet", "--idea", "काठमाडौँ र कायरोको प्रेम", "--lang", "nepali", "--genre", "egyptian_maqam"])
+        self.assertIn("Egyptian Maqam", res_sheet.stdout)
+        self.assertIn("Maqsum", res_sheet.stdout)
+        self.assertIn("Hijaz", res_sheet.stdout)
+        self.assertIn("Oud", res_sheet.stdout)
+        self.assertIn("Darbuka", res_sheet.stdout)
+
+        # 2. Test CLI write with Egyptian Maqam in Nepali (Suno format)
+        res_write = self.run_cli(["write", "--idea", "नाइल नदीको किनार", "--lang", "nepali", "--genre", "egyptian_maqam", "--format", "suno"])
+        self.assertIn("Egyptian Maqam", res_write.stdout)
+        self.assertIn("Oud", res_write.stdout)
+        self.assertIn("Darbuka", res_write.stdout)
+
 
 class TestMCPIntegration(unittest.TestCase):
     """Test UASMCPServer JSON-RPC interface and all 22 tools."""
@@ -209,6 +237,120 @@ class TestMCPIntegration(unittest.TestCase):
             self.assertIn("result", res)
             txt = res["result"]["content"][0]["text"]
             self.assertTrue(len(txt) > 0)
+
+    def test_mcp_custom_genres(self):
+        # 1. Test uas_write_song with custom genre r_and_b
+        res_write = self.server.handle_request({
+            "id": 501,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_write_song",
+                "arguments": {"idea": "R&B night", "genre": "r_and_b"}
+            }
+        })
+        self.assertIn("result", res_write)
+        write_txt = res_write["result"]["content"][0]["text"]
+        self.assertIn("R And B", write_txt)
+
+        # 2. Test uas_mukhada_studio with custom genre country
+        res_mukhada = self.server.handle_request({
+            "id": 502,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_mukhada_studio",
+                "arguments": {"concept": "Country romance", "genre": "country"}
+            }
+        })
+        self.assertIn("result", res_mukhada)
+        mukhada_data = json.loads(res_mukhada["result"]["content"][0]["text"])
+        self.assertEqual(len(mukhada_data), 4)
+
+        # 3. Test uas_multi_persona_prompts with custom fusion lok_pop_fusion
+        res_prompts = self.server.handle_request({
+            "id": 503,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_multi_persona_prompts",
+                "arguments": {"idea": "Fusion hit", "genre": "lok_pop_fusion"}
+            }
+        })
+        self.assertIn("result", res_prompts)
+        prompts_txt = res_prompts["result"]["content"][0]["text"]
+        self.assertIn("Lok Pop Fusion", prompts_txt)
+
+        # 4. Test uas_generate_music_direction_sheet with custom genre sufi_rock
+        res_sheet = self.server.handle_request({
+            "id": 504,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_generate_music_direction_sheet",
+                "arguments": {"idea": "Spiritual fire", "genre": "sufi_rock"}
+            }
+        })
+        self.assertIn("result", res_sheet)
+        sheet_txt = res_sheet["result"]["content"][0]["text"]
+        self.assertIn("Sufi Rock", sheet_txt)
+
+    def test_mcp_cross_cultural_world_styles(self):
+        # 1. Egyptian Maqam in Nepali music direction sheet
+        res_egypt = self.server.handle_request({
+            "id": 601,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_generate_music_direction_sheet",
+                "arguments": {
+                    "idea": "काठमाडौँको माया र नाइल नदीको छाल",
+                    "language": "nepali",
+                    "genre": "egyptian_maqam"
+                }
+            }
+        })
+        self.assertIn("result", res_egypt)
+        egypt_txt = res_egypt["result"]["content"][0]["text"]
+        self.assertIn("Egyptian Maqam", egypt_txt)
+        self.assertIn("Maqsum", egypt_txt)
+        self.assertIn("Hijaz", egypt_txt)
+        self.assertIn("Oud", egypt_txt)
+        self.assertIn("Darbuka", egypt_txt)
+
+        # 2. Celtic folk in Nepali multi-persona prompts
+        res_celtic = self.server.handle_request({
+            "id": 602,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_multi_persona_prompts",
+                "arguments": {
+                    "idea": "Celtic mountains of Nepal",
+                    "language": "nepali",
+                    "genre": "celtic"
+                }
+            }
+        })
+        self.assertIn("result", res_celtic)
+        celtic_txt = res_celtic["result"]["content"][0]["text"]
+        self.assertIn("Celtic", celtic_txt)
+        self.assertIn("Uilleann pipes", celtic_txt)
+        self.assertIn("Tin whistle", celtic_txt)
+        self.assertIn("Bodhrán", celtic_txt)
+
+        # 3. Word-level melody mapping with Hijaz scale
+        res_melody = self.server.handle_request({
+            "id": 603,
+            "method": "tools/call",
+            "params": {
+                "name": "uas_map_melody",
+                "arguments": {
+                    "line": "नाइल नदीको छाल",
+                    "key": "D",
+                    "scale": "hijaz",
+                    "bpm": 96
+                }
+            }
+        })
+        self.assertIn("result", res_melody)
+        melody_txt = res_melody["result"]["content"][0]["text"]
+        self.assertIn("Key: D Hijaz", melody_txt)
+        self.assertIn("96 BPM", melody_txt)
 
 
 if __name__ == "__main__":

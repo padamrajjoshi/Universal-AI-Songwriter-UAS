@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.3] - 2026-11-13 - World Music Styles & Cross-Cultural Dynamic Musical Derivation
+
+### Added
+- **World Modal Scales (`uas/music/scales.py`)**:
+  - Added authentic world modal scales to `WESTERN_SCALES`: `hijaz` (Maqam Hijaz / Phrygian Dominant `[0, 1, 4, 5, 7, 8, 10]`), `nahawand` (Maqam Nahawand `[0, 2, 3, 5, 7, 8, 11]`), `bayati`, `celtic` (Dorian/Mixolydian), `flamenco` (Andalusian mode), `bossa_nova`, `afrobeats` pentatonic, and `japanese_in_sen`.
+  - Updated `recommend_scale_and_key()` with style parameter to resolve authentic modal scales and vocal keys dynamically.
+- **World Rhythm Cycles & Taals (`uas/music/taals.py`)**:
+  - Added world rhythm cycles to `TAAL_CATALOG`: `maqsum` (Egyptian/Arabic 4/4 Maqsum/Baladi `दम तक - तक दम - तक`), `saidi` (Upper Egyptian 4/4 Folk), `celtic_groove` (Reel/Jig), `flamenco_compas` (Tangos/Compás), `bossa_nova_groove` (Brazilian clave), and `afrobeats_groove` (West African 3:2 log-drum bounce).
+  - Updated `get_taal_for_genre()` to match world genres and regional styles.
+- **Dynamic Cultural Tempo Engine (`uas/music/tempo.py`)**:
+  - Expanded `GENRE_TEMPO_RANGES` with cultural styles (`egyptian`, `arabic`, `maqam`, `celtic`, `flamenco`, `bossa_nova`, `afrobeats`, `country`, `r_and_b`, `boom_bap`) and added substring fallback matching in `recommend_tempo_and_meter()`.
+- **Cross-Cultural Instrumentation & Production Exports (`uas/export/suno_udio.py`, `uas/production/suno_udio.py`, `uas/production/arrangement_sheet.py`)**:
+  - Suno/Udio prompt packages and 30-point production sheets now dynamically inject authentic cultural instrumentation (e.g., Oud, Darbuka, Qanun, Ney flute for Egyptian Maqam) taking precedence over language defaults.
+- **Skill Playbook Rule (`.agents/skills/universal-ai-songwriter/SKILL.md`)**:
+  - Added Section 6 "Cross-Cultural & World Style Adaptation Rule" under Adaptive Studio Production Standard.
+- **Integration Tests (`tests/test_cli_and_mcp_integration.py`)**:
+  - Added `test_cli_cross_cultural_egyptian_maqam` and `test_mcp_cross_cultural_world_styles` verifying Egyptian Maqam in Nepali, Celtic folk, and Hijaz melody mapping. Test suite expanded to 182 tests.
+
+---
+
+## [2.4.2] - 2026-11-13 - Unrestricted All-Genre & Custom Hybrid Fusion Architecture
+
+### Added
+- **Open Genre Parsing & Mapping (`uas/core/enums.py`)**:
+  - `Genre.from_string(raw)` method with regex character normalization (`-`, `_`, `&` -> `_and_`), whitespace trimming, and comprehensive alias mappings (`r_and_b`, `country`, `lok_pop_fusion`, `lo_fi`, `jazz`, `synthwave`, `afrobeats`, `metal`, `sufi_rock`, `deuda`, `jhyaure`, etc.) safely defaulting to `Genre.EXPERIMENTAL` without raising `ValueError`.
+- **Open MCP Tool Schemas (`uas/plugins/mcp/server.py`)**:
+  - Removed restrictive `"enum"` constraints from `"genre"` properties in `uas_write_song`, `uas_mukhada_studio`, `uas_generate_music_direction_sheet`, `uas_multi_persona_prompts`, and `uas_analyze_rap_flow`.
+  - Automatically records `custom_genre` and `genre_display` in song metadata for all custom genre strings.
+- **Open CLI Argument Parsing (`uas/cli/main.py`)**:
+  - Removed restrictive `choices=[e.value for e in Genre]` from `write`, `mukhada`, `sheet`, and `prompts` subcommands, allowing arbitrary genre strings from the command line.
+- **Preserved Custom Genres in Production Prompts (`uas/export/suno_udio.py`, `uas/production/suno_udio.py`)**:
+  - Suno AI style prompt generation and Udio AI prompt tags now preserve exact user-specified custom genre labels.
+- **Integration & Regression Tests (`tests/test_cli_and_mcp_integration.py`)**:
+  - Added `test_cli_custom_genres` and `test_mcp_custom_genres` verifying end-to-end CLI subprocess and MCP JSON-RPC handling across `r_and_b`, `country`, `lok_pop_fusion`, and `sufi_rock`. Test suite expanded to 180 tests.
+
+---
+
 ## [2.4.1] - 2026-11-13 - Full Interface Completion & Validation Framework Exposure
 
 ### Added

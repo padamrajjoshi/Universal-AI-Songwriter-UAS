@@ -101,12 +101,102 @@ class TaalEngine:
             "western_equivalent": "6/8 Folk Swing",
             "genres": ["Nepali Lok Geet", "Asare Geet", "Jhyaure", "Tamang Selo variant"],
             "feel": "Rustic mountain dance pulse with characteristic syncopated Madal accents."
+        },
+        "maqsum": {
+            "name": "Maqsum / Baladi (مقسوم - Egyptian / Arabic 4/4 Rhythm)",
+            "matras": 8,
+            "vibhags": 2,
+            "division": "4 + 4",
+            "tali": [1],
+            "khali": [5],
+            "theka": "दम तक - तक दम - तक (Dum Tak - Tak Dum - Tak)",
+            "western_equivalent": "4/4 Middle Eastern Groove (Maqsum)",
+            "genres": ["Egyptian", "Arabic", "Middle Eastern", "Maqam", "North African", "Sufi Arabic"],
+            "feel": "Syncopated, hypnotic Arabic groove driven by Darbuka (Doumbek), Riq, and Daf percussion.",
+            "instrumentation": ["Darbuka (Doumbek)", "Oud", "Qanun", "Ney flute", "Riq tambourine", "Violin section"]
+        },
+        "saidi": {
+            "name": "Sa'idi (صعيدي - Upper Egyptian Folk Rhythm)",
+            "matras": 8,
+            "vibhags": 2,
+            "division": "4 + 4",
+            "tali": [1],
+            "khali": [5],
+            "theka": "दम तक - दम दम - तक (Dum Tak - Dum Dum - Tak)",
+            "western_equivalent": "4/4 Upper Egyptian Folk Dance",
+            "genres": ["Egyptian Folk", "Saidi", "Arabic Folk", "Mizmar Dance"],
+            "feel": "Heavy earthy syncopated folk pulse with double-dum accents.",
+            "instrumentation": ["Mizmar", "Bass Darbuka", "Oud", "Daf frame drum"]
+        },
+        "celtic_groove": {
+            "name": "Celtic Reel & Jig Groove",
+            "matras": 8,
+            "vibhags": 2,
+            "division": "4 + 4",
+            "tali": [1],
+            "khali": [5],
+            "theka": "1 & 2 & 3 & 4 & (Bodhrán pulse)",
+            "western_equivalent": "4/4 Reel / 6/8 Jig",
+            "genres": ["Celtic", "Irish Folk", "Scottish Ballad"],
+            "feel": "Driving modal folk bounce powered by Bodhrán and fingerpicked acoustic guitar.",
+            "instrumentation": ["Uilleann pipes", "Tin whistle", "Bodhrán", "Fiddle", "Acoustic guitar"]
+        },
+        "flamenco_compas": {
+            "name": "Flamenco Compás (Tangos / Rumba / Soleá)",
+            "matras": 8,
+            "vibhags": 2,
+            "division": "4 + 4",
+            "tali": [1],
+            "khali": [5],
+            "theka": "Palmas syncopation with cajón slap",
+            "western_equivalent": "4/4 Flamenco Tangos / 12-beat Compás",
+            "genres": ["Flamenco", "Spanish", "Andalusian"],
+            "feel": "Fiery syncopated Andalusian pulse with rasgueado guitar and palmas claps.",
+            "instrumentation": ["Flamenco nylon guitar", "Cajón", "Palmas", "Spanish bass"]
+        },
+        "bossa_nova_groove": {
+            "name": "Bossa Nova Clave",
+            "matras": 8,
+            "vibhags": 2,
+            "division": "4 + 4",
+            "tali": [1],
+            "khali": [5],
+            "theka": "Syncopated Brazilian 2-bar clave",
+            "western_equivalent": "4/4 Bossa Nova Swing",
+            "genres": ["Bossa Nova", "Samba", "Brazilian Jazz", "Latin Jazz"],
+            "feel": "Suave, understated syncopation with brush snare and nylon-string guitar comping.",
+            "instrumentation": ["Nylon acoustic guitar", "Surdo", "Pandeiro", "Warm Rhodes piano", "Upright bass"]
+        },
+        "afrobeats_groove": {
+            "name": "Afrobeats Log Drum Groove",
+            "matras": 8,
+            "vibhags": 2,
+            "division": "4 + 4",
+            "tali": [1],
+            "khali": [5],
+            "theka": "West African 3:2 clave syncopation",
+            "western_equivalent": "4/4 Afrobeats / Amapiano",
+            "genres": ["Afrobeats", "Afro-fusion", "Amapiano", "Highlife"],
+            "feel": "Infectious syncopated bounce featuring heavy log-drum 808s and crisp shakers.",
+            "instrumentation": ["Log drum / 808 bass", "Congas", "Shaker", "Muted electric guitar", "Brass stabs"]
         }
     }
 
     def get_taal_for_genre(self, genre: str, preferred_meter: str = "4/4") -> Dict[str, Any]:
-        """Match genre and time signature to the most natural South Asian Taal."""
+        """Match genre and time signature to the most natural South Asian Taal or World Rhythm."""
         g = genre.lower()
+        if "saidi" in g or "sa'idi" in g:
+            return self.TAAL_CATALOG["saidi"]
+        if "egypt" in g or "arab" in g or "maqam" in g or "middle_east" in g:
+            return self.TAAL_CATALOG["maqsum"]
+        if "celt" in g or "irish" in g or "scottish" in g:
+            return self.TAAL_CATALOG["celtic_groove"]
+        if "flamenc" in g or "spanish" in g:
+            return self.TAAL_CATALOG["flamenco_compas"]
+        if "bossa" in g or "samba" in g or "brazilian" in g:
+            return self.TAAL_CATALOG["bossa_nova_groove"]
+        if "afro" in g or "amapiano" in g:
+            return self.TAAL_CATALOG["afrobeats_groove"]
         if "ghazal" in g:
             return self.TAAL_CATALOG["rupak"] if "7" in preferred_meter else self.TAAL_CATALOG["keharwa"]
         if "folk" in g or "lok" in g or "jhyaure" in g:

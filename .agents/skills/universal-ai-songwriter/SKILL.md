@@ -126,7 +126,7 @@ The AI agent MUST NOT estimate or fabricate computational linguistics metrics (s
 | **Validation Package & Blind Review Generation** | `uas_generate_validation_package` | `framework` (`native_speaker`, `real_beat`, `human_creativity`, `unified_dashboard`), `candidates` (list of str), `export_format` (`json`, `csv`, `markdown`) | `uas validate-package --framework native_speaker --format json` |
 
 ### Parameter & Enum Constraints
-- **`Genre`**: Strictly use lowercase snake_case values: `romantic`, `sad`, `heartbreak`, `love`, `separation`, `emotional`, `inspirational`, `motivational`, `devotional`, `spiritual`, `folk`, `pop`, `rock`, `indie`, `acoustic`, `classical`, `ghazal`, `cinematic`, `dance`, `rap`, `hip_hop`, `experimental`.
+- **`Genre` (Unrestricted Multi-Genre & Custom Fusion Freedom):** UAS supports completely open, unrestricted genre definitions and custom hybrid fusions across every global, South Asian, regional, and contemporary genre (e.g. `r_and_b`, `country`, `lok_pop_fusion`, `lo_fi`, `jazz`, `blues`, `synthwave`, `afrobeats`, `reggae`, `metal`, `sufi_rock`, `deuda`, `jhyaure`, `kawali_fusion`, etc.). Tools and CLI accept any custom string without hard enum rejection; core canonical presets (`romantic`, `sad`, `folk`, `pop`, `rock`, `indie`, `acoustic`, `classical`, `ghazal`, `cinematic`, `dance`, `hip_hop`, `experimental`, etc.) are mapped intelligently with custom genre labels preserved in all prompt packages and metadata.
 - **`LanguageMode`**: `nepali`, `hindi`, `english`, `nepali_english`, `hindi_english`, `nepali_hindi`, `nepali_hindi_english`.
 - **`VocalArrangementType`**: `male_solo`, `female_solo`, `duet_alternating`, `call_and_response`.
 - **`ImprovementType`**: `grammar_correction`, `poetic_enhancement`, `syllable_meter_fix`, `rhyme_refinement`, `cultural_depth`, `modern_commercial_polish`.
@@ -181,6 +181,80 @@ UAS provides five specialized, production-tested prompt templates in [prompts/](
 
 ---
 
+## Adaptive Studio Production Standard (Genre-Flexible Blueprint & Songs Archive)
+
+To deliver commercial studio-grade excellence without cookie-cutter constraints, EVERY song produced by this skill must adhere to this dynamic, song-driven production standard:
+
+### 1. Dynamic Song- & Word-Driven Format (Zero Cookie-Cutter Templates or Fixed Lengths)
+- **Unrestricted All-Genre & Custom Fusion Freedom (Zero Fixed-Genre Lock):**
+  - UAS operates with **zero fixed genre limits**, supporting any global, South Asian, regional, or cross-genre hybrid fusion (such as R&B, Country, Lok-Pop Fusion, Lo-Fi, Jazz, Blues, Synthwave, Afrobeats, Reggae, Metal, Sufi-Rock, Deuda, Jhyaure, Tamang Selo, Kauda, Bhajan-Rock, Hip-Hop × Classical, etc.).
+  - Never reject or force a user's creative genre choice into a rigid 22-genre bucket. The engine dynamically adapts harmonic structures, tempos, instrumentations, vocal textures, and lyric cadences to fit any requested musical tradition or modern hybrid.
+- **NEVER** force every song into the same visual layout, identical bar-grid table, fixed verse count, or uniform line length.
+- Let the **song's emotion, genre, lyrical words, and musical rhythm** naturally dictate the line length, stanza structure, tempo (BPM), meter/Taal, and presentation layout:
+  - **Sugam Sangeet / Romantic Ballad / Acoustic:** Present clean, expressive stanzas (*Sthayi / मुखडा* and *Antara / अन्तरा*) with natural poetic line lengths (short, breathing, lyrical lines—NOT cramped rap bar-tables).
+  - **Ghazal / Shayari-Infused Song:** Present authentic couplets (*Matla*, *Ash'aar*, *Maqta*) highlighting *Qafiya* and *Radeef* naturally.
+  - **Folk / Lok Dohori / Jhyaure:** Present natural *Thego* and conversational *Tukka* call-and-response stanzas matching the folk rhythm.
+  - **Pop / R&B / Fusion:** Present clean, modern song sections (*Verse*, *Pre-Chorus*, *Chorus*, *Bridge*) tailored to the groove.
+  - **Hip-Hop / Rap:** Use bar-numbered cadence grids ONLY for rap verses where pocket/flow tracking is genuinely needed.
+- **Zero Hardcoded BPM or Meter:** Dynamically calculate and select authentic tempo (e.g. 68–78 BPM for Ghazal/Sad Ballad; 80–96 BPM for Boom-Bap Hip-Hop; 100–118 BPM for Pop/Folk-Fusion; 128–140+ BPM for Fast Rock, Trap, or Dance) and meters/Taals (*Keharwa* 8 matras, *Dadra* 6 matras, *Roopak* 7 matras, *TeenTaal* 16 matras, *Jhyaure* 6/8 folk swing, Western `4/4`, `3/4`, `6/8`).
+- **Singability & Breath Rule:** Regardless of genre or tempo, calibrate line length and syllable density to the chosen BPM and meter (validated via `uas_analyze_lyrics`, `uas_analyze_rap_flow`, or `uas_vocal_safety_check`). Every phrase MUST feature natural breath windows (`[साँस]`) and zero breathless overcrowding.
+- **Relevant & Non-Bloated Analytics:** Include only the analytical sections, notation, and vocal symbols (`docs/SYMBOL_DICTIONARY.md`) that genuinely serve that specific song—do NOT bloat a simple, soulful acoustic song with unnecessary heavy tables.
+
+### 2. Studio-Level Production Depth (Consistent Excellence, Tailored Layout)
+Every completed song must deliver complete technical and artistic depth tailored to its specific genre and mood:
+1. **Production Specs Header:** Track Title, Genre & Subgenre, Adaptive BPM & Meter/Taal, Key & Scale/Raga, Chord Progression, Vocal Formation, and Target/Verified Language Ratio (`uas_validate_language_ratio`).
+2. **Performance-Annotated Master Lyrics:** Formatted in the genre's natural presentation layout (clean poetic stanzas for melodic/folk/ghazal, or bar-by-bar cadence grids for rap) indicating vocal delivery/ornamentation cues (e.g. *Meend*, *Kan Swara*, *Murki*, *Belting*, *Whisper*, *Chest Voice*), and breath/ad-lib markers (`[साँस]`).
+3. **3 Alternative Hook / Mukhada Variations:** Generated via `uas_mukhada_studio`, each providing a distinctly different musical feel, rhythmic bounce, or emotional angle.
+4. **Rhyme, Prosody & Semantic Audit:** Real programmatic verification from `uas_audit_quality_control` (11-category audit), `uas_audit_semantic_intent` (meaning conservation), and `uas_analyze_rap_flow` (when auditing rap cadence).
+5. **Melodic & Symbolic Score:** Word-to-note melody table (`uas_map_melody`) and Indian (Bhatkhande/Paluskar) or Western notation (`uas_render_notation`).
+
+### 3. Context-Aware Music Notation & Vocal Symbol Standard
+The agent must apply music notation and authentic vocal performance symbols intelligently wherever musically appropriate, ensuring notation adds genuine compositional value without forcing classical swara scores onto purely spoken-word rap verses:
+
+1. **When to Apply Music Notation Automatically:**
+   - **Always Required:** For Mukhada/Chorus hooks, melodic verses, Ghazals, Sugam Sangeet, Classical/Semi-Classical, Folk/Lok Dohori, Acoustic Ballads, vocal training/range exercises, and whenever the user asks for tune, swara, raga, sheet music, or DAW/session-musician deliverables.
+   - **Targeted Use in Rap / Hip-Hop:** Apply notation specifically to the **melodic Hook/Bridge**, bassline/chord voicings, and rhythmic cadence notation—do NOT force swara pitch notation onto spoken-word rap verses unless explicitly requested.
+
+2. **Authoritative Symbol Dictionary Reference (`docs/SYMBOL_DICTIONARY.md`):**
+   - The agent MUST consult `docs/SYMBOL_DICTIONARY.md` (and `uas.notation.dictionary.UnifiedSymbolDictionary`) as the authoritative registry for all symbol definitions, notation rules, and vocal performance tags.
+   - **Actively Apply Authentic Notation & Vocal Symbols** in both score sheets and performance-annotated master lyrics:
+     - **Bhatkhande Sargam Symbols:** Avagraha `ऽ` and dash sustain `-` for beat continuation; Komal underline (`रे॒ ग॒ ध॒ नि॒`); Tivra stroke (`म॑`); Saptak dots (`.प` Mandra, `सां` Taar); Kan Swara grace notes (`(कण)` or `(प)ध`); Meend arch (`⌒` or `~`); classical ornaments (`[MURKI]`, `[KHATKA]`, `[GAMAK]`, `[ANDOLAN]`); and Taal markers (`X` Sam, `0` Khali, `2`, `3` Tali).
+     - **Vocal Register & Technique Cues:** `[CHEST]`, `[MIX]`, `[HEAD]`, `[FALSETTO]`, `[BELT]`, `[WHISPER]`.
+     - **Breath & Phrasing Markers:** `[साँस]` (Devanagari breath mark), `[QUICK BREATH]`, `[LONG BREATH]`, `[BREATH BEFORE CLIMAX]`, `[PAUSE]`.
+     - **Intonation & Ornamentation Tags:** Upward scoop (`/` or `[SCOOP]`), downward fall-off (`\` or `[FALL]`), glide wave (`~`), vibrato (`[VIB]`), `[MELISMA]`, `[RIFF]`, and `[AD-LIB]`.
+
+3. **Multi-System Notation & Vocal Ornamentation Standards (Using Native MCP Tools):**
+   - **Word-Level Melody Planning:** Call `uas_map_melody` to generate the word-by-word melody direction, beat duration, and expression table for melodic sections.
+   - **Devanagari Sargam Engraving:** Call `uas_render_notation` (or `uas_generate_score_package`) to render:
+     - **Bhatkhande (`system: "bhatkhande"`)** or **Paluskar (`system: "paluskar"`)** Devanagari Sargam sheets (with Saptak dots `मं/सं'`, Komal underlines `रे॒/ग॒/ध॒/नि॒`, Teevra vertical ticks `म॑`, and Taal Vibhag markers `X` Sam / `0` Khali) for Nepali/Hindi vocalists and South Asian session musicians.
+     - **Western Notation (`system: "western"`)** and **MusicXML 3.1 (`uas_export_musicxml`)** saved inside `Songs/<song_slug>/<song_slug>_melody.musicxml` for digital audio workstations, MuseScore, Sibelius, or Finale.
+   - **Vocal Ornamentation & Safety Markers:** Embed explicit vocal ornamentation and performance markers (*Meend* glide, *Kan Swara* grace note, *Murki*, *Gamak*, *Vibrato*, and `[साँस]` breath markers) in `<song_slug>_MASTER_STUDIO.md` wherever vocal melody is scored, validated with `uas_validate_notation` and `uas_vocal_safety_check`.
+
+### 4. Mandatory `Songs/<song_slug>/` Production Folder Rule
+Whenever ANY song is written, revised, or produced, the agent MUST automatically create a dedicated folder `Songs/<song_slug>/` (using a lowercase hyphen/underscore slug of the track title, e.g. `Songs/angaar/`, `Songs/kathmandu_hustle/`) and generate the complete 4-file studio production archive inside it:
+1. **`Songs/<song_slug>/<song_slug>_MASTER_STUDIO.md`**: Complete studio document containing the Production Specs, Performance-Annotated Master Lyrics, 3 Alternative Hooks, Rhyme & Prosody Analysis, UAS v2.4 Audit Scorecard, Melodic Sargam Score, and Studio Producer Mix/Vocal Chain Notes.
+2. **`Songs/<song_slug>/suno_udio_release.md`**: Platform-ready generation package containing clean tagged lyrics with bracketed cues, Suno AI Style Prompt, Udio Tag String, and Composer/Producer quick sheet.
+3. **`Songs/<song_slug>/<song_slug>_chords.mid`**: DAW-ready Standard MIDI File (Format 0/1) exported via `uas_export_midi` on the track's authentic chord progression and tempo.
+4. **`Songs/<song_slug>/<song_slug>_melody.musicxml`**: Professional digital score lead sheet exported via `uas_export_musicxml` with lyric-to-note bindings.
+
+### 5. No Unsolicited Spoken Lines Rule (`[Spoken]` / Dialogue Prohibition by Default)
+- **No Unsolicited Spoken Lines (`[Spoken]` / Dialogue Prohibition by Default):**
+  - Do **NOT** automatically insert `[Spoken]`, `[Male Spoken]`, `[Female Spoken]`, or parenthetical spoken-word intro/outro monologues into songs.
+  - Default every song (Intro, Verse, Hook, Bridge, Outro) to pure sung melody, rap bars, or instrumental cues—and vary song openings/structures naturally rather than repeating a spoken-intro template.
+  - Include `[Male Spoken]` or `[Female Spoken]` lines **ONLY** when the user explicitly requests spoken voiceovers, dialogues, or narration in their prompt.
+
+### 6. Cross-Cultural & World Style Adaptation Rule (Zero Hardcoded Musical Defaults)
+- **Zero Musical Regionalism / Hardcoded Defaults:**
+  - UAS fully supports writing Nepali, Hindi, English, or multilingual lyrics set to **any world or regional musical tradition** (such as *Egyptian Maqam / Arabic Oud & Darbuka*, *Celtic Folk*, *Flamenco*, *Bossa Nova*, *Afrobeats*, *Japanese Enka*, *Country*, *R&B*, etc.).
+  - When a world style is specified, the system **NEVER** forces South Asian or Western pop defaults (`C Major`, `90 BPM`, `Keharwa`, or `Bansuri / Madal`).
+  - The agent and engine automatically resolve authentic musical parameters:
+    - **Modal Scale & Key:** Matches authentic intervals (e.g. *Maqam Hijaz / Phrygian Dominant* `[0, 1, 4, 5, 7, 8, 10]`, *Dorian*, *Phrygian*, *In-Sen*) and selects optimal keys (e.g. `D Hijaz` for Egyptian male vocals).
+    - **Rhythm & Taal/Groove:** Resolves authentic rhythm cycles (e.g. *Maqsum / Baladi* 4/4 `दम तक - तक दम - तक`, *Saidi*, *Celtic 6/8 Jig*, *Flamenco Compás*, *Bossa Nova Clave*, *Afrobeats Log-Drum*).
+    - **Cultural Instrumentation & Production Prompt:** Automatically populates Suno/Udio style prompts and producer cheat sheets with authentic instruments (e.g. *Oud, Darbuka (Doumbek), Qanun, Ney flute, Riq* for Egyptian music; *Uilleann pipes, Tin whistle, Bodhrán, Fiddle* for Celtic; *Flamenco guitar, Cajón, Palmas* for Flamenco; *Log drum 808s, Congas, African shakers* for Afrobeats).
+    - **Singability & Meter Synergy:** Calibrates the Devanagari or English lyrical meter and vocal breath windows to the authentic groove of the chosen world style.
+
+---
+
 ## CLI Subcommands
 
 ```bash
@@ -207,7 +281,8 @@ uas synonym --concept love --syllables 2 --lang nepali
 
 ## Test Verification Suite
 
-The system is backed by a 162-test automated verification suite (`python3 -m unittest discover -s tests -v`):
+The system is backed by a 178-test automated verification suite (`python3 -m unittest discover -s tests -v`):
+- `tests/test_cli_and_mcp_integration.py`: CLI Subprocess & MCP JSON-RPC Interface Integration (16 tests)
 - `tests/test_v24_validation_frameworks.py`: Human & Real-World Validation Frameworks (11 tests)
 - `tests/test_v24_language_and_semantics.py`: Language Ratio & Semantic Invariant Auditing (9 tests)
 - `tests/test_v24_prosody_and_musical.py`: Beat Grid, Prosody & MIDI Binary Validation (6 tests)
@@ -215,4 +290,4 @@ The system is backed by a 162-test automated verification suite (`python3 -m uni
 - `tests/test_musical_accuracy_v23.py`: Pillar 2 v2.3 regression suite (5 tests)
 - `tests/test_creative_quality_v23.py`: Pillar 3 v2.3 regression suite (6 tests)
 - Baseline v2.1 & v2.2 test suites: 119 tests preserved with 100% pass rate.
-- **Total Test Count**: **162 passing tests**, 0 failures, 0 errors in ~0.12 seconds.
+- **Total Test Count**: **178 passing tests**, 0 failures, 0 errors in ~0.85 seconds.

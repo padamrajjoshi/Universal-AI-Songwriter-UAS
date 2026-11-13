@@ -25,7 +25,11 @@ class UASMCPServer:
                     "properties": {
                         "idea": {"type": "string", "description": "Core theme or story idea"},
                         "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"},
-                        "genre": {"type": "string", "enum": [e.value for e in Genre], "default": "romantic"},
+                        "genre": {
+                            "type": "string",
+                            "default": "romantic",
+                            "description": "Musical genre or custom fusion (e.g. 'romantic', 'folk', 'hip_hop', 'pop', 'rock', 'r_and_b', 'country', 'lok_pop_fusion', 'jazz', 'lo_fi', 'metal', 'sufi_rock', or any custom fusion)"
+                        },
                         "vocal": {"type": "string", "enum": [e.value for e in VocalArrangementType], "default": "male_solo"}
                     },
                     "required": ["idea"]
@@ -39,7 +43,11 @@ class UASMCPServer:
                     "properties": {
                         "concept": {"type": "string", "description": "Chorus theme or emotional hook"},
                         "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"},
-                        "genre": {"type": "string", "enum": [e.value for e in Genre], "default": "romantic"}
+                        "genre": {
+                            "type": "string",
+                            "default": "romantic",
+                            "description": "Musical genre or custom fusion (e.g. 'romantic', 'folk', 'pop', 'hip_hop', 'r_and_b', 'country', 'lok_pop_fusion', 'jazz', etc.)"
+                        }
                     },
                     "required": ["concept"]
                 }
@@ -116,7 +124,11 @@ class UASMCPServer:
                     "properties": {
                         "idea": {"type": "string", "description": "Song concept"},
                         "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"},
-                        "genre": {"type": "string", "enum": [e.value for e in Genre], "default": "romantic"},
+                        "genre": {
+                            "type": "string",
+                            "default": "romantic",
+                            "description": "Musical genre or custom fusion (e.g. 'romantic', 'folk', 'pop', 'rock', 'r_and_b', 'country', 'jazz', etc.)"
+                        },
                         "voice": {"type": "string", "default": "baritone"}
                     },
                     "required": ["idea"]
@@ -130,7 +142,11 @@ class UASMCPServer:
                     "properties": {
                         "idea": {"type": "string", "description": "Song concept"},
                         "language": {"type": "string", "enum": [e.value for e in LanguageMode], "default": "nepali"},
-                        "genre": {"type": "string", "enum": [e.value for e in Genre], "default": "romantic"}
+                        "genre": {
+                            "type": "string",
+                            "default": "romantic",
+                            "description": "Musical genre or custom fusion (e.g. 'romantic', 'folk', 'pop', 'hip_hop', 'r_and_b', 'country', 'jazz', etc.)"
+                        }
                     },
                     "required": ["idea"]
                 }
@@ -339,9 +355,19 @@ class UASMCPServer:
             try:
                 if tool_name == "uas_write_song":
                     lang = LanguageMode(args.get("language", "nepali"))
-                    genre = Genre(args.get("genre", "romantic"))
+                    raw_genre = args.get("genre", "romantic")
+                    genre = Genre.from_string(raw_genre)
                     vocal = VocalArrangementType(args.get("vocal", "male_solo"))
                     song = self.engine.write_song(args["idea"], lang, genre, vocal)
+                    if str(raw_genre).strip().lower() != genre.value:
+                        song.metadata["custom_genre"] = raw_genre
+                        song.metadata["genre_display"] = raw_genre
+                        tempo_info = self.engine.tempo_engine.recommend_tempo_and_meter(raw_genre, song.mood)
+                        scale_info = self.engine.scale_engine.recommend_scale_and_key(song.mood, "baritone", style=raw_genre)
+                        if tempo_info.get("suggested_bpm"):
+                            song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+                        if scale_info.get("recommended_key"):
+                            song.suggested_key = scale_info["recommended_key"]
                     export = self.engine.export_production_package(song)
                     return {
                         "jsonrpc": "2.0",
@@ -353,7 +379,8 @@ class UASMCPServer:
 
                 elif tool_name == "uas_mukhada_studio":
                     lang = LanguageMode(args.get("language", "nepali"))
-                    genre = Genre(args.get("genre", "romantic"))
+                    raw_genre = args.get("genre", "romantic")
+                    genre = Genre.from_string(raw_genre)
                     variations = self.engine.create_mukhada_variations(args["concept"], lang, genre)
                     var_dicts = [v.to_dict() for v in variations]
                     return {
@@ -423,9 +450,19 @@ class UASMCPServer:
 
                 elif tool_name == "uas_generate_music_direction_sheet":
                     lang = LanguageMode(args.get("language", "nepali"))
-                    genre = Genre(args.get("genre", "romantic"))
+                    raw_genre = args.get("genre", "romantic")
+                    genre = Genre.from_string(raw_genre)
                     voice = args.get("voice", "baritone")
                     song = self.engine.write_song(args["idea"], lang, genre)
+                    if str(raw_genre).strip().lower() != genre.value:
+                        song.metadata["custom_genre"] = raw_genre
+                        song.metadata["genre_display"] = raw_genre
+                        tempo_info = self.engine.tempo_engine.recommend_tempo_and_meter(raw_genre, song.mood)
+                        scale_info = self.engine.scale_engine.recommend_scale_and_key(song.mood, voice, style=raw_genre)
+                        if tempo_info.get("suggested_bpm"):
+                            song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+                        if scale_info.get("recommended_key"):
+                            song.suggested_key = scale_info["recommended_key"]
                     sheet = self.engine.generate_music_direction_sheet(song, voice)
                     return {
                         "jsonrpc": "2.0",
@@ -435,8 +472,18 @@ class UASMCPServer:
 
                 elif tool_name == "uas_multi_persona_prompts":
                     lang = LanguageMode(args.get("language", "nepali"))
-                    genre = Genre(args.get("genre", "romantic"))
+                    raw_genre = args.get("genre", "romantic")
+                    genre = Genre.from_string(raw_genre)
                     song = self.engine.write_song(args["idea"], lang, genre)
+                    if str(raw_genre).strip().lower() != genre.value:
+                        song.metadata["custom_genre"] = raw_genre
+                        song.metadata["genre_display"] = raw_genre
+                        tempo_info = self.engine.tempo_engine.recommend_tempo_and_meter(raw_genre, song.mood)
+                        scale_info = self.engine.scale_engine.recommend_scale_and_key(song.mood, "baritone", style=raw_genre)
+                        if tempo_info.get("suggested_bpm"):
+                            song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+                        if scale_info.get("recommended_key"):
+                            song.suggested_key = scale_info["recommended_key"]
                     prompts = self.engine.generate_multi_persona_prompts(song)
                     return {
                         "jsonrpc": "2.0",

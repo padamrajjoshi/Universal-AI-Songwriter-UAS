@@ -68,6 +68,51 @@ class ScaleEngine:
             "intervals": [0, 2, 4, 6, 7, 9, 11],
             "mood": "Dreamy, floating, celestial, cinematic wonder",
         },
+        "hijaz": {
+            "name": "Maqam Hijaz / Phrygian Dominant",
+            "intervals": [0, 1, 4, 5, 7, 8, 10],
+            "mood": "Egyptian, Arabic, Middle Eastern, exotic, passionate yearning, mystical",
+        },
+        "phrygian_dominant": {
+            "name": "Phrygian Dominant (Hijaz)",
+            "intervals": [0, 1, 4, 5, 7, 8, 10],
+            "mood": "Egyptian, Arabic, Andalusian flamenco, mystical intensity",
+        },
+        "nahawand": {
+            "name": "Maqam Nahawand",
+            "intervals": [0, 2, 3, 5, 7, 8, 11],
+            "mood": "Arabic romantic, melancholic, dramatic, elegant",
+        },
+        "bayati": {
+            "name": "Maqam Bayati (Quarter-tone approximation)",
+            "intervals": [0, 1, 3, 5, 7, 8, 10],
+            "mood": "Deep emotional Middle Eastern longing, introspective",
+        },
+        "celtic": {
+            "name": "Celtic Dorian / Mixolydian",
+            "intervals": [0, 2, 3, 5, 7, 9, 10],
+            "mood": "Irish folk, Scottish ballad, pastoral, driving reel feel",
+        },
+        "flamenco": {
+            "name": "Flamenco Mode",
+            "intervals": [0, 1, 4, 5, 7, 8, 10],
+            "mood": "Passionate, fiery, intense Andalusian flamenco",
+        },
+        "bossa_nova": {
+            "name": "Bossa Nova Scale",
+            "intervals": [0, 2, 4, 5, 7, 9, 11],
+            "mood": "Sophisticated, suave Brazilian jazz, intimate lounge",
+        },
+        "afrobeats": {
+            "name": "Afrobeats Pentatonic",
+            "intervals": [0, 2, 4, 7, 9],
+            "mood": "Uplifting, bouncy West African groove, danceable",
+        },
+        "japanese_in_sen": {
+            "name": "Japanese In-Sen / Sakura",
+            "intervals": [0, 1, 5, 7, 10],
+            "mood": "Traditional Japanese, contemplative, delicate, poetic",
+        },
     }
 
     INDIAN_RAGAS = {
@@ -230,17 +275,50 @@ class ScaleEngine:
         self,
         emotion: str = "romantic",
         singer_voice_type: str = "baritone",
-        preferred_tradition: str = "hybrid"
+        preferred_tradition: str = "hybrid",
+        style: str = ""
     ) -> Dict[str, Any]:
         """
         Recommend optimal musical key, scale, and Indian raga tailored
-        specifically to the singer's actual vocal range comfort zone.
+        specifically to the singer's actual vocal range comfort zone and musical style.
         """
         voice = self.VOCAL_RANGES.get(singer_voice_type.lower(), self.VOCAL_RANGES["baritone"])
 
-        # Determine emotional scale & raga
+        # Determine emotional & stylistic scale & raga
         em = emotion.lower()
-        if any(w in em for w in ["sad", "heartbreak", "separation", "lonely", "विरह", "दर्द"]):
+        st = f"{emotion} {style}".lower()
+
+        if any(w in st for w in ["egypt", "arab", "maqam", "hijaz"]):
+            western_scale = "hijaz"
+            raga_key = "bhairav"
+            ideal_male_key = "D Hijaz"
+            ideal_female_key = "G Hijaz"
+        elif any(w in st for w in ["celt", "irish", "scottish"]):
+            western_scale = "celtic"
+            raga_key = "kafi"
+            ideal_male_key = "D Dorian"
+            ideal_female_key = "G Dorian"
+        elif any(w in st for w in ["flamenc", "spanish", "andalusian"]):
+            western_scale = "flamenco"
+            raga_key = "bhairavi"
+            ideal_male_key = "E Phrygian"
+            ideal_female_key = "A Phrygian"
+        elif any(w in st for w in ["bossa", "brazilian", "samba"]):
+            western_scale = "bossa_nova"
+            raga_key = "yaman"
+            ideal_male_key = "D Major"
+            ideal_female_key = "G Major"
+        elif any(w in st for w in ["afro", "amapiano"]):
+            western_scale = "afrobeats"
+            raga_key = "bilawal"
+            ideal_male_key = "F# Major"
+            ideal_female_key = "B Major"
+        elif any(w in st for w in ["japan", "enka"]):
+            western_scale = "japanese_in_sen"
+            raga_key = "bhairav"
+            ideal_male_key = "D Minor"
+            ideal_female_key = "G Minor"
+        elif any(w in em for w in ["sad", "heartbreak", "separation", "lonely", "विरह", "दर्द"]):
             western_scale = "natural_minor"
             raga_key = "shivaranjani"
             ideal_male_key = "D Minor"

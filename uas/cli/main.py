@@ -28,7 +28,7 @@ def parse_args():
     write_parser = subparsers.add_parser("write", help="Write a complete song from an idea")
     write_parser.add_argument("--idea", "-i", type=str, default="A timeless romantic song", help="Song concept or seed idea")
     write_parser.add_argument("--lang", "-l", type=str, default="nepali", choices=[e.value for e in LanguageMode], help="Language mode")
-    write_parser.add_argument("--genre", "-g", type=str, default="romantic", choices=[e.value for e in Genre], help="Musical genre")
+    write_parser.add_argument("--genre", "-g", type=str, default="romantic", help="Musical genre or custom fusion (e.g. romantic, pop, hip_hop, r_and_b, country, lok_pop_fusion)")
     write_parser.add_argument("--vocal", "-v", type=str, default="male_solo", choices=[e.value for e in VocalArrangementType], help="Vocal arrangement")
     write_parser.add_argument("--format", "-f", type=str, default="text", choices=["text", "json", "suno", "markdown"], help="Output format")
 
@@ -36,7 +36,7 @@ def parse_args():
     mukhada_parser = subparsers.add_parser("mukhada", help="Generate 4 differentiated Mukhada variations")
     mukhada_parser.add_argument("--concept", "-c", type=str, default="Love in the mountains", help="Chorus concept")
     mukhada_parser.add_argument("--lang", "-l", type=str, default="nepali", choices=[e.value for e in LanguageMode], help="Language mode")
-    mukhada_parser.add_argument("--genre", "-g", type=str, default="romantic", choices=[e.value for e in Genre], help="Musical genre")
+    mukhada_parser.add_argument("--genre", "-g", type=str, default="romantic", help="Musical genre or custom fusion")
 
     # Command: analyze
     analyze_parser = subparsers.add_parser("analyze", help="Analyze lyrics for syllables, matras, rhymes, and singability")
@@ -73,7 +73,7 @@ def parse_args():
     sheet_parser = subparsers.add_parser("sheet", help="Generate 30-Point Complete Music Direction Report")
     sheet_parser.add_argument("--idea", "-i", type=str, default="Mountain love story", help="Song idea")
     sheet_parser.add_argument("--lang", "-l", type=str, default="nepali", choices=[e.value for e in LanguageMode], help="Language mode")
-    sheet_parser.add_argument("--genre", "-g", type=str, default="romantic", choices=[e.value for e in Genre], help="Musical genre")
+    sheet_parser.add_argument("--genre", "-g", type=str, default="romantic", help="Musical genre or custom fusion")
     sheet_parser.add_argument("--voice", type=str, default="baritone", choices=["bass", "baritone", "tenor", "contralto", "mezzo_soprano", "soprano"], help="Singer voice type")
 
     # Command: midi (v2.0)
@@ -86,7 +86,7 @@ def parse_args():
     prompts_parser = subparsers.add_parser("prompts", help="Generate multi-persona prompts (Suno, Udio, Composer, Producer, Vocalist)")
     prompts_parser.add_argument("--idea", "-i", type=str, default="Himalayan dawn", help="Song idea")
     prompts_parser.add_argument("--lang", "-l", type=str, default="nepali", choices=[e.value for e in LanguageMode], help="Language mode")
-    prompts_parser.add_argument("--genre", "-g", type=str, default="folk", choices=[e.value for e in Genre], help="Genre")
+    prompts_parser.add_argument("--genre", "-g", type=str, default="folk", help="Musical genre or custom fusion")
 
     # Command: workflow (v2.0)
     wf_parser = subparsers.add_parser("workflow", help="Execute any of the 10 Interactive Music Creation Workflows (A through J)")
@@ -207,9 +207,18 @@ def main():
 
     if args.command == "write":
         lang = LanguageMode(args.lang)
-        genre = Genre(args.genre)
+        genre = Genre.from_string(args.genre)
         vocal = VocalArrangementType(args.vocal)
         song = engine.write_song(idea=args.idea, language_mode=lang, genre=genre, vocal_arrangement=vocal)
+        if args.genre:
+            song.metadata["custom_genre"] = args.genre
+            song.metadata["genre_display"] = args.genre.replace("_", " ").title()
+            tempo_info = engine.tempo_engine.recommend_tempo_and_meter(args.genre, song.mood)
+            scale_info = engine.scale_engine.recommend_scale_and_key(song.mood, "baritone", style=args.genre)
+            if tempo_info.get("suggested_bpm"):
+                song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+            if scale_info.get("recommended_key"):
+                song.suggested_key = scale_info["recommended_key"]
         export = engine.export_production_package(song)
 
         if args.format == "json":
@@ -222,15 +231,16 @@ def main():
             print("\n--- SUNO / UDIO LYRICS ---")
             print(export.suno_udio_lyrics)
         else:
+            display_genre = song.metadata.get("genre_display", genre.value)
             print(f"🎵 SONG: {song.title}")
-            print(f"Language: {song.language_mode.display_name} | Genre: {genre.value} | Tempo: {song.suggested_tempo_bpm} BPM")
+            print(f"Language: {song.language_mode.display_name} | Genre: {display_genre} | Tempo: {song.suggested_tempo_bpm} BPM")
             print("\n" + export.clean_lyrics)
             print("\n" + "=" * 50)
             print(f"Suno Prompt: {export.suno_udio_prompt}")
 
     elif args.command == "mukhada":
         lang = LanguageMode(args.lang)
-        genre = Genre(args.genre)
+        genre = Genre.from_string(args.genre)
         variations = engine.create_mukhada_variations(args.concept, lang, genre)
         print(f"🎵 MUKHADA CREATION STUDIO ({len(variations)} Variations):\n")
         for v in variations:
@@ -309,8 +319,17 @@ def main():
 
     elif args.command == "sheet":
         lang = LanguageMode(args.lang)
-        genre = Genre(args.genre)
+        genre = Genre.from_string(args.genre)
         song = engine.write_song(args.idea, lang, genre)
+        if args.genre:
+            song.metadata["custom_genre"] = args.genre
+            song.metadata["genre_display"] = args.genre.replace("_", " ").title()
+            tempo_info = engine.tempo_engine.recommend_tempo_and_meter(args.genre, song.mood)
+            scale_info = engine.scale_engine.recommend_scale_and_key(song.mood, args.voice, style=args.genre)
+            if tempo_info.get("suggested_bpm"):
+                song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+            if scale_info.get("recommended_key"):
+                song.suggested_key = scale_info["recommended_key"]
         sheet = engine.generate_music_direction_sheet(song, args.voice)
         print(sheet)
 
@@ -324,8 +343,17 @@ def main():
 
     elif args.command == "prompts":
         lang = LanguageMode(args.lang)
-        genre = Genre(args.genre)
+        genre = Genre.from_string(args.genre)
         song = engine.write_song(args.idea, lang, genre)
+        if args.genre:
+            song.metadata["custom_genre"] = args.genre
+            song.metadata["genre_display"] = args.genre.replace("_", " ").title()
+            tempo_info = engine.tempo_engine.recommend_tempo_and_meter(args.genre, song.mood)
+            scale_info = engine.scale_engine.recommend_scale_and_key(song.mood, "baritone", style=args.genre)
+            if tempo_info.get("suggested_bpm"):
+                song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+            if scale_info.get("recommended_key"):
+                song.suggested_key = scale_info["recommended_key"]
         p = engine.generate_multi_persona_prompts(song)
         print("=== 1. SUNO AI PROMPT ===")
         print(p["suno"]["style_of_music_prompt"])

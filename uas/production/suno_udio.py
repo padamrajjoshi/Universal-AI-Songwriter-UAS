@@ -19,13 +19,39 @@ class AdvancedAIPromptEngine:
 
     def generate_suno_package(self, song: Song, key: str = "C Major", bpm: int = 90) -> Dict[str, str]:
         """Format prompt and lyrics specifically for Suno AI generation."""
-        genres = ", ".join(g.value.capitalize() if hasattr(g, 'value') else str(g).capitalize() for g in song.genres)
+        custom_genre = song.metadata.get("custom_genre") if hasattr(song, "metadata") and song.metadata else None
+        if custom_genre:
+            genres = custom_genre.replace("_", " ").title()
+        else:
+            genres = ", ".join(g.value.capitalize() if hasattr(g, 'value') else str(g).capitalize() for g in song.genres)
         v_raw = song.vocal_arrangement.value if hasattr(song.vocal_arrangement, 'value') else str(song.vocal_arrangement)
         vocal = v_raw.replace("_", " ").title()
 
+        # Check style context for instrumentation
+        style_context = f"{genres} {song.concept} {song.central_theme}".lower()
+        instruments = []
+        if any(w in style_context for w in ["egypt", "arab", "maqam", "middle_east", "hijaz"]):
+            instruments = ["Oud", "Darbuka (Doumbek)", "Qanun", "Ney flute", "Riq", "Warm strings"]
+        elif any(w in style_context for w in ["celt", "irish", "scottish"]):
+            instruments = ["Uilleann pipes", "Tin whistle", "Bodhrán", "Fiddle", "Acoustic guitar"]
+        elif any(w in style_context for w in ["flamenc", "spanish", "andalusian"]):
+            instruments = ["Flamenco guitar", "Cajón", "Palmas", "Upright bass"]
+        elif any(w in style_context for w in ["bossa", "brazilian", "samba"]):
+            instruments = ["Nylon acoustic guitar", "Surdo", "Pandeiro", "Warm Rhodes piano"]
+        elif any(w in style_context for w in ["afro", "amapiano"]):
+            instruments = ["Log drum 808 bass", "Congas", "African shaker", "Muted electric guitar"]
+        elif any(w in style_context for w in ["country", "bluegrass"]):
+            instruments = ["Acoustic guitar", "Pedal steel guitar", "Fiddle", "Banjo", "Brushed drums"]
+        elif any(w in style_context for w in ["r_and_b", "rnb", "soul"]):
+            instruments = ["Smooth Rhodes piano", "Warm 808 sub-bass", "Crisp snare", "Muted guitar"]
+        elif any(w in style_context for w in ["hip_hop", "boom_bap", "rap"]):
+            instruments = ["Boom-bap drum groove", "Vinyl chops", "Sub-bass", "Scratch cuts"]
+
+        inst_str = f", {', '.join(instruments)}" if instruments else ""
+
         style_prompt = (
-            f"{genres}, {song.mood}, {bpm} BPM, Key of {key}, {vocal}, "
-            f"studio production, emotional melodic vocal, clear articulation, crisp acoustic mix"
+            f"{genres}, {song.mood}, {bpm} BPM, Key of {key}, {vocal}{inst_str}, "
+            f"studio production, emotional melodic vocal, clear articulation, crisp mix"
         )
 
         lyrics_blocks = ["[Intro]\n[Gentle acoustic motif]"]
@@ -46,8 +72,24 @@ class AdvancedAIPromptEngine:
 
     def generate_udio_package(self, song: Song, key: str = "C Major", bpm: int = 90) -> Dict[str, str]:
         """Format prompt and lyrics specifically for Udio AI generation."""
-        genre_tags = [g.value if hasattr(g, 'value') else str(g) for g in song.genres]
+        custom_genre = song.metadata.get("custom_genre") if hasattr(song, "metadata") and song.metadata else None
+        if custom_genre:
+            genre_tags = [custom_genre.replace("_", " ").lower()]
+        else:
+            genre_tags = [g.value if hasattr(g, 'value') else str(g) for g in song.genres]
         v_raw = song.vocal_arrangement.value if hasattr(song.vocal_arrangement, 'value') else str(song.vocal_arrangement)
+        style_context = f"{' '.join(genre_tags)} {song.concept} {song.central_theme}".lower()
+        if any(w in style_context for w in ["egypt", "arab", "maqam", "middle_east", "hijaz"]):
+            genre_tags.extend(["oud", "darbuka", "ney flute", "maqam"])
+        elif any(w in style_context for w in ["celt", "irish", "scottish"]):
+            genre_tags.extend(["celtic folk", "uilleann pipes", "bodhran"])
+        elif any(w in style_context for w in ["flamenc", "spanish"]):
+            genre_tags.extend(["flamenco", "spanish guitar", "palmas"])
+        elif any(w in style_context for w in ["bossa", "brazilian"]):
+            genre_tags.extend(["bossa nova", "nylon guitar", "brazilian percussion"])
+        elif any(w in style_context for w in ["afro", "amapiano"]):
+            genre_tags.extend(["afrobeats", "log drum", "african percussion"])
+
         tags = [
             f"{song.language_mode.display_name if hasattr(song.language_mode, 'display_name') else str(song.language_mode)}",
             f"{', '.join(genre_tags)}",

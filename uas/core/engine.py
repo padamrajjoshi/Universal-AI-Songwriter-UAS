@@ -203,12 +203,31 @@ class SongwritingEngine:
     ) -> Song:
         """Create a complete original song from a seed idea."""
         lang = language_mode or self.default_language
-        return self.registry.mode_1_complete_original_song(
+        song = self.registry.mode_1_complete_original_song(
             idea=idea,
             language_mode=lang,
             genre=genre,
             vocal_arrangement=vocal_arrangement,
         )
+
+        # Dynamically derive musical specifications based on genre, style, and idea
+        custom_genre = song.metadata.get("custom_genre", "")
+        genre_str = custom_genre or (genre.value if hasattr(genre, 'value') else str(genre))
+        style_context = f"{genre_str} {idea}".lower()
+
+        tempo_info = self.tempo_engine.recommend_tempo_and_meter(genre_str, song.mood)
+        taal_info = self.taal_engine.get_taal_for_genre(genre_str, tempo_info["time_signature"])
+        scale_info = self.scale_engine.recommend_scale_and_key(song.mood, "baritone", style=style_context)
+
+        # Calibrate song with dynamically derived tempo, key, and rhythm if at factory defaults
+        if song.suggested_tempo_bpm == 90 and tempo_info.get("suggested_bpm"):
+            song.suggested_tempo_bpm = tempo_info["suggested_bpm"]
+        if (song.suggested_key == "C Major / A Minor" or not song.suggested_key) and scale_info.get("recommended_key"):
+            song.suggested_key = scale_info["recommended_key"]
+        if "Keharwa" in song.time_signature and taal_info.get("name") and taal_info.get("name") != "Keharwa Taal (कहरवा ताल)":
+            song.time_signature = f"{tempo_info['time_signature']} ({taal_info['name']})"
+
+        return song
 
     def create_mukhada_variations(
         self,
@@ -284,6 +303,16 @@ class SongwritingEngine:
         section_type: str = "chorus"
     ) -> LineMelodyPlan:
         """Map every single word of a lyrical line to explicit melody direction, duration, and performance notes."""
+        if scale_type in ("auto", "default", None):
+            line_ctx = f"{line} {root_key}".lower()
+            if any(w in line_ctx for w in ["hijaz", "maqam", "egypt", "arab"]):
+                scale_type = "hijaz"
+            elif any(w in line_ctx for w in ["celt", "irish"]):
+                scale_type = "celtic"
+            elif any(w in line_ctx for w in ["flamenc", "spanish"]):
+                scale_type = "flamenco"
+            else:
+                scale_type = "major"
         return self.melody_mapper.map_line_melody(line, root_key, scale_type, bpm, section_type)
 
     def generate_music_direction_sheet(
@@ -335,15 +364,17 @@ class SongwritingEngine:
     def generate_multi_persona_prompts(
         self,
         song: Song,
-        key: str = "C Major",
-        bpm: int = 90
+        key: Optional[str] = None,
+        bpm: Optional[int] = None
     ) -> Dict[str, Any]:
         """Generate specialized prompts for Suno, Udio, Human Composer, Producer, and Vocalist."""
+        resolved_key = key or song.suggested_key or "C Major"
+        resolved_bpm = bpm or song.suggested_tempo_bpm or 90
         return {
-            "suno": self.ai_prompt_engine.generate_suno_package(song, key, bpm),
-            "udio": self.ai_prompt_engine.generate_udio_package(song, key, bpm),
-            "composer_brief": self.ai_prompt_engine.generate_human_composer_brief(song, key, bpm),
-            "producer_sheet": self.ai_prompt_engine.generate_music_producer_sheet(song, key, bpm),
+            "suno": self.ai_prompt_engine.generate_suno_package(song, resolved_key, resolved_bpm),
+            "udio": self.ai_prompt_engine.generate_udio_package(song, resolved_key, resolved_bpm),
+            "composer_brief": self.ai_prompt_engine.generate_human_composer_brief(song, resolved_key, resolved_bpm),
+            "producer_sheet": self.ai_prompt_engine.generate_music_producer_sheet(song, resolved_key, resolved_bpm),
             "vocalist_sheet": self.ai_prompt_engine.generate_vocalist_performance_sheet(song),
         }
 

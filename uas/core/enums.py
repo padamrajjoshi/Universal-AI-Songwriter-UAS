@@ -1,6 +1,7 @@
 """Core Enums for Universal AI Songwriter (UAS)."""
 
 from enum import Enum
+from typing import Any
 
 
 class LanguageMode(str, Enum):
@@ -51,6 +52,88 @@ class Genre(str, Enum):
     RAP = "rap"
     HIP_HOP = "hip_hop"
     EXPERIMENTAL = "experimental"
+
+    @classmethod
+    def from_string(cls, raw: Any) -> "Genre":
+        """Safely parse or map any genre string or custom fusion to a compatible Genre enum."""
+        if not raw:
+            return cls.ROMANTIC
+        if isinstance(raw, cls):
+            return raw
+
+        import re
+        normalized = str(raw).strip().lower().replace("&", "_and_").replace("-", "_").replace(" ", "_")
+        cleaned = re.sub(r"_+", "_", normalized).strip("_")
+
+        # Direct enum value match
+        for member in cls:
+            if member.value == cleaned:
+                return member
+
+        # Comprehensive mapping for popular, modern, and South Asian custom genres
+        mapping = {
+            "hiphop": cls.HIP_HOP,
+            "hip_hop": cls.HIP_HOP,
+            "boom_bap": cls.HIP_HOP,
+            "trap": cls.HIP_HOP,
+            "drill": cls.HIP_HOP,
+            "r_and_b": cls.POP,
+            "randb": cls.POP,
+            "rnb": cls.POP,
+            "soul": cls.ROMANTIC,
+            "blues": cls.ACOUSTIC,
+            "country": cls.FOLK,
+            "folk_fusion": cls.FOLK,
+            "lok_pop": cls.FOLK,
+            "lok_pop_fusion": cls.FOLK,
+            "lok_dohori": cls.FOLK,
+            "jhyaure": cls.FOLK,
+            "deuda": cls.FOLK,
+            "tamang_selo": cls.FOLK,
+            "lo_fi": cls.INDIE,
+            "lofi": cls.INDIE,
+            "jazz": cls.INDIE,
+            "synthwave": cls.DANCE,
+            "edm": cls.DANCE,
+            "electronic": cls.DANCE,
+            "afrobeats": cls.DANCE,
+            "reggae": cls.FOLK,
+            "metal": cls.ROCK,
+            "heavy_metal": cls.ROCK,
+            "sufi": cls.DEVOTIONAL,
+            "sufi_rock": cls.ROCK,
+            "qawwali": cls.CLASSICAL,
+            "thumri": cls.CLASSICAL,
+            "bhajan": cls.DEVOTIONAL,
+            "ballad": cls.ROMANTIC,
+        }
+        if cleaned in mapping:
+            return mapping[cleaned]
+
+        # Substring heuristics
+        if "folk" in cleaned or "lok" in cleaned:
+            return cls.FOLK
+        if "pop" in cleaned:
+            return cls.POP
+        if "rock" in cleaned or "metal" in cleaned:
+            return cls.ROCK
+        if "rap" in cleaned or "hop" in cleaned:
+            return cls.HIP_HOP
+        if "classic" in cleaned or "raga" in cleaned:
+            return cls.CLASSICAL
+        if "dance" in cleaned or "club" in cleaned or "beat" in cleaned:
+            return cls.DANCE
+        if "sad" in cleaned or "sorrow" in cleaned:
+            return cls.SAD
+        if "love" in cleaned or "romance" in cleaned:
+            return cls.ROMANTIC
+        if "acoustic" in cleaned:
+            return cls.ACOUSTIC
+        if "indie" in cleaned:
+            return cls.INDIE
+
+        # Safe fallback without raising ValueError
+        return cls.EXPERIMENTAL
 
 
 class SongSectionType(str, Enum):
