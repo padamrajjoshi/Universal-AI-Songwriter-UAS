@@ -1,0 +1,28 @@
+{
+  "singer_id": "singer_deepak",
+  "name": "Deepak Limbu",
+  "lowest_comfortable_pitch": "G2",
+  "highest_comfortable_pitch": "E4",
+  "absolute_tested_range": "G2 to A4",
+  "comfortable_tessitura": "C3 to D4",
+  "primary_register": "Chest Voice",
+  "secondary_register": "Mixed Voice",
+  "voice_characteristics": "Warm, rich fundamental with gentle vibrato",
+  "preferred_keys": [
+    "C Major",
+    "G Major",
+    "A Minor"
+  ],
+  "genre_preferences": [
+    "Adhunik Nepali",
+    "Sugam Sangeet",
+    "Bollywood Romantic"
+  ],
+  "performance_limitations": [
+    "Avoid sustained notes above highest tessitura for more than 2 bars",
+    "Requires diaphragmatic breath reset before high climax phrases"
+  ],
+  "vocal_notes": "Tracks best in morning sessions; prefers Large Diaphragm Condenser mic.",
+  "created_at": "2026-11-13T13:48:23.589386",
+  "updated_at": "2026-11-13T13:48:23.589409"
+}

@@ -1,0 +1,76 @@
+"""Suno and Udio Music Generation Formatter.
+
+Generates optimized prompt tags, structural meta-tags, and cleanly formatted lyrics
+specifically tuned for AI music engines like Suno and Udio.
+"""
+
+from typing import List, Dict, Any
+from uas.core.models import Song, SongSection
+from uas.core.enums import SongSectionType, VocalCue
+
+
+class SunoUdioExporter:
+    """Formats songs for instant copy-pasting into Suno and Udio generation prompts."""
+
+    def generate_style_prompt(self, song: Song) -> str:
+        """Create the style of music prompt for Suno / Udio text box."""
+        genres_str = ", ".join(g.value.capitalize() for g in song.genres)
+        lang_str = song.language_mode.display_name
+        vocal_str = song.vocal_arrangement.value.replace("_", " ").title()
+        bpm_str = f"{song.suggested_tempo_bpm} BPM" if song.suggested_tempo_bpm else "Mid-tempo"
+        key_str = song.suggested_key or "Melodic"
+
+        instruments = []
+        if "nepali" in song.language_mode.value or "folk" in [g.value for g in song.genres]:
+            instruments.extend(["Bansuri flute", "Acoustic guitar", "Soft Madal groove", "Warm strings"])
+        elif "hindi" in song.language_mode.value or "ghazal" in [g.value for g in song.genres]:
+            instruments.extend(["Acoustic guitar", "Piano", "Subtle Tabla", "Soulful Sarangi", "Violin section"])
+        else:
+            instruments.extend(["Clean electric guitar", "Intimate piano", "Warm sub-bass", "Crisp drums"])
+
+        instrument_str = ", ".join(instruments)
+
+        return (
+            f"{genres_str}, {song.mood}, {bpm_str}, Key of {key_str}, "
+            f"{vocal_str}, {instrument_str}, emotional, studio quality, clear melodic vocal"
+        )
+
+    def generate_lyrics_with_tags(self, song: Song) -> str:
+        """Format lyrics with structural AI tags recognized by Suno and Udio."""
+        blocks = []
+
+        # Intro tag
+        blocks.append("[Intro]\n[Acoustic intro, gentle melody]")
+
+        for sec in song.sections:
+            tag_name = self._map_section_tag(sec.section_type)
+            vocal_tag = f"[{sec.vocal_assignment.value}]" if sec.vocal_assignment != VocalCue.LEAD else ""
+
+            header = f"[{tag_name}]"
+            if vocal_tag:
+                header += f" {vocal_tag}"
+
+            lines_str = "\n".join(line.text for line in sec.lines)
+            blocks.append(f"{header}\n{lines_str}")
+
+        # Outro tag
+        blocks.append("[Outro]\n[Melodic fade out, gentle acoustic chords]\n[Fade Out]\n[End]")
+
+        return "\n\n".join(blocks)
+
+    def _map_section_tag(self, section_type: SongSectionType) -> str:
+        mapping = {
+            SongSectionType.INTRO: "Intro",
+            SongSectionType.VERSE_1: "Verse 1",
+            SongSectionType.PRE_CHORUS: "Pre-Chorus",
+            SongSectionType.CHORUS: "Chorus",
+            SongSectionType.VERSE_2: "Verse 2",
+            SongSectionType.VERSE_3: "Verse 3",
+            SongSectionType.BRIDGE: "Bridge",
+            SongSectionType.POST_CHORUS: "Post-Chorus",
+            SongSectionType.HOOK: "Hook",
+            SongSectionType.OUTRO: "Outro",
+            SongSectionType.INSTRUMENTAL_DROP: "Instrumental Break",
+            SongSectionType.CUSTOM: "Section",
+        }
+        return mapping.get(section_type, "Verse")
