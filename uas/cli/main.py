@@ -77,8 +77,10 @@ def parse_args():
     sheet_parser.add_argument("--voice", type=str, default="baritone", choices=["bass", "baritone", "tenor", "contralto", "mezzo_soprano", "soprano"], help="Singer voice type")
 
     # Command: midi (v2.0)
-    midi_parser = subparsers.add_parser("midi", help="Export melody or chord progression to standard MIDI file")
+    midi_parser = subparsers.add_parser("midi", help="Export melody, chords, or 3-track full arrangement to standard MIDI file")
     midi_parser.add_argument("--chords", type=str, help="Comma-separated chord names (e.g. 'C,G,Am,F')")
+    midi_parser.add_argument("--melody", type=str, default="", help="Melody notes string (e.g. 'C4:1:माया,D4:1:मेरो,E4:2:हो' or 'C4:1,D4:1,E4:2')")
+    midi_parser.add_argument("--full", action="store_true", help="Export 3-track full arrangement (Melody, Chords, Bass)")
     midi_parser.add_argument("--output", "-o", type=str, required=True, help="Output .mid file path")
     midi_parser.add_argument("--bpm", type=int, default=90, help="Tempo BPM")
 
@@ -334,12 +336,34 @@ def main():
         print(sheet)
 
     elif args.command == "midi":
-        if args.chords:
+        if args.full:
+            if not args.chords:
+                print("Error: --full arrangement requires --chords (e.g. 'C,G,Am,F')")
+                return
+            chord_list = [c.strip() for c in args.chords.split(",") if c.strip()]
+            melody_tuples = []
+            if args.melody:
+                for item in args.melody.split(","):
+                    parts = item.strip().split(":")
+                    if len(parts) >= 2:
+                        pitch = parts[0].strip()
+                        beats = float(parts[1].strip())
+                        word = parts[2].strip() if len(parts) >= 3 else None
+                        melody_tuples.append((pitch, beats, word))
+                    elif len(parts) == 1 and parts[0]:
+                        melody_tuples.append((parts[0].strip(), 1.0, None))
+            else:
+                for c in chord_list:
+                    root = c[:2] if len(c) > 1 and c[1] in ('#', 'b') else c[0]
+                    melody_tuples.append((f"{root}4", 4.0, None))
+            path = engine.export_multitrack_midi(melody_tuples, chord_list, args.output, args.bpm)
+            print(f"✅ Exported 3-track full arrangement MIDI (Melody, Chords, Bass) to: {path}")
+        elif args.chords:
             chord_list = [c.strip() for c in args.chords.split(",") if c.strip()]
             path = engine.export_midi_chords(chord_list, args.output, args.bpm)
             print(f"✅ Exported chord progression MIDI to: {path}")
         else:
-            print("Please provide --chords (e.g. 'C,G,Am,F')")
+            print("Please provide --chords (e.g. 'C,G,Am,F') or use --full")
 
     elif args.command == "prompts":
         lang = LanguageMode(args.lang)

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.5.0] - 2026-11-14 - Suno Custom Mode Controls, 3-Track Full MIDI, Bilingual Mixed Prosody, & OpenAPI 3.1
+
+### Added
+- **Programmatic Suno AI Custom Mode Controls & Notation Sanitizer (`uas/production/suno_udio.py`, `uas/export/suno_udio.py`)**:
+  - `sanitize_notation_for_ai(text: str) -> str`: Pure-Python symbol sanitizer deterministically converting raw notation glyphs (`ऽ`, `~`, `(कण)`, `/`, `\`, `[साँस]`, `𝄐`) and classical ornaments (`[MURKI]`, `[GAMAK]`, `[KHATKA]`) into Suno-native phonetic vowel elongations (`...`), `[Breath]`, `[Grace Note]`, `[Glide]`, `[Hold]`, `[Melisma]`, `[Vibrato]`, and `[Turn]`, while preserving structural section tags (`[Intro]`, `[Verse 1]`, `[Chorus]`, `[Bridge]`, `[Outro]`).
+  - `generate_suno_custom_controls(genre, vocal, is_fusion, tempo_bpm) -> Dict[str, Any]`: Computes dynamically tuned custom mode parameters (`exclude_styles`, `vocal_gender`, `target_duration`, `max_mode: True`, `personalize: False`, `weirdness_pct`, `style_influence_pct`, `audio_influence_pct`, `variety_pct`).
+  - Updated `AdvancedAIPromptEngine.generate_suno_package()` to return both `lyrics_box_content` (original) and `sanitized_lyrics`, alongside all custom mode fields and `custom_controls` dict.
+- **3-Track Full Arrangement Standard MIDI File Export (`uas/core/engine.py`, `uas/cli/main.py`, `uas/plugins/mcp/server.py`)**:
+  - `SongwritingEngine.export_multitrack_midi()`: Exposes `MIDIExporter.export_full_arrangement()` generating SMF Format 1 multi-track files with Track 1 (Lead Vocal Melody + Lyric meta events), Track 2 (Acoustic Harmony Chords), and Track 3 (Sub-Bass Roots).
+  - CLI `uas midi`: Added `--full` flag and `--melody` flag while preserving 100% backward compatibility for chords-only exports.
+  - MCP `uas_export_midi`: Added optional `include_full_arrangement: bool` and `melody_notes: str` arguments and updated `.agents/skills/universal-ai-songwriter/SKILL.md`.
+- **Bilingual Mixed-Script Prosody Syllable Fix (`uas/intelligence/prosody.py`, `uas/languages/english.py`)**:
+  - Added `EnglishLanguageModule.count_syllables_english` deterministic alias.
+  - Enhanced `AdvancedProsodyEngine._analyze_word_prosody()` to detect ASCII/Latin word tokens (`[a-zA-Z]+`) in mixed-script lines (e.g. `'काठमाडौँको beat मा मेरो flow छ fast'`) and compute their spoken syllable counts accurately using the English module rather than skipping Latin characters.
+- **Complete OpenAPI 3.1 Specification (`uas/plugins/openapi/openapi.json`)**:
+  - Synchronized `openapi.json` with all 22 MCP tools and updated version to `2.5.0` with full request and response definitions.
+- **Automated Regression Suite (`tests/test_v25_priority1_upgrades.py`)**:
+  - 8 automated tests covering notation sanitization, Suno custom controls, 3-track SMF1 MIDI generation, CLI `--full` execution, MCP tool invocation, mixed-script prosody calculation, and OpenAPI completeness.
+  - Total test suite expanded to **190 tests** (all passing, 0 failures, 0 errors).
+
+---
+
 ## [2.4.3] - 2026-11-13 - World Music Styles & Cross-Cultural Dynamic Musical Derivation
 
 ### Added

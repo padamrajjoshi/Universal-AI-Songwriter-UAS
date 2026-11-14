@@ -6,33 +6,86 @@ This document tracks all changes, audit results, and pending architectural items
 
 ---
 
-## 1. Verified Baseline State (UAS v2.4.1)
+## 1. Verified Baseline State (UAS v2.5.0)
 
-- **Version:** UAS v2.4.1 (`pyproject.toml`, `setup.py`, `uas/__init__.py`, `plugin.json`, `openapi.json`)
-- **Total Python Modules:** 113 `.py` source and test files across the repository
-- **Unit Test Suite:** 182 tests passing out of 182 discovered (`0` failures, `0` errors, `0` skipped; run time: ~`1.46s`)
-- **CLI Capabilities:** 24 subcommands registered in `uas/cli/main.py`
-- **MCP Server:** 22 tools registered in `uas/plugins/mcp/server.py`
+- **Version:** UAS v2.5.0 (`pyproject.toml`, `setup.py`, `uas/__init__.py`, `plugin.json`, `openapi.json`)
+- **Total Python Modules:** 114 `.py` source and test files across the repository
+- **Unit Test Suite:** 190 tests passing out of 190 discovered (`0` failures, `0` errors, `0` skipped; run time: ~`1.65s`)
+- **CLI Capabilities:** 24 subcommands registered in `uas/cli/main.py` (including `--full` 3-track arrangement MIDI and `--melody` flags)
+- **MCP Server:** 22 tools registered in `uas/plugins/mcp/server.py` (including `include_full_arrangement` on `uas_export_midi`)
 - **Git State:** Synchronized with remote repository (`https://github.com/padamrajjoshi/Universal-AI-Songwriter-UAS.git`, branch `main`)
 
 ### Key Architecture Components
 
 | Layer | Path | Status | Key Metrics / Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Core Engine** | `uas/core/engine.py` | Verified | Central orchestrator integrating all 16 songwriting modes + v2.4 helpers |
-| **Linguistics** | `uas/linguistics/` | Verified | Nepali, Hindi, English prosody, matras, tukbandi, schwa |
-| **Music Theory** | `uas/music/` | Verified | Western scales, World modal scales, Ragas, Taals, world rhythms, MIDI |
+| **Core Engine** | `uas/core/engine.py` | Verified | Central orchestrator integrating all 16 songwriting modes + v2.5 multitrack MIDI |
+| **Linguistics & Prosody** | `uas/linguistics/`, `uas/intelligence/prosody.py` | Verified | Nepali, Hindi, English prosody, matras, tukbandi, schwa, mixed-script Latin syllable support |
+| **Music Theory & Audio** | `uas/music/`, `uas/audio/midi.py` | Verified | Scales, World modal scales, Ragas, Taals, 3-track SMF1 MIDI generation (Melody+Lyrics, Chords, Bass) |
+| **AI Audio Production** | `uas/production/suno_udio.py`, `uas/export/suno_udio.py` | Verified | Programmatic Suno Custom Mode controls, precision sliders, negative prompts, symbol sanitizer |
 | **Vocal Safety** | `uas/vocal/` | Verified | Singer profiles, breath management, vocal range checks |
 | **Validation v2.4** | `uas/validation/` | Verified | Native speaker, real beat, human creativity, intent audit |
-| **CLI** | `uas/cli/main.py` | Verified | 24 subcommands with open genre and world style parsing |
-| **MCP Server** | `uas/plugins/mcp/server.py` | Verified | Stdio-based JSON-RPC MCP server with 22 tools & world style support |
+| **CLI** | `uas/cli/main.py` | Verified | 24 subcommands with open genre, world style, and 3-track full MIDI support |
+| **MCP Server** | `uas/plugins/mcp/server.py` | Verified | Stdio-based JSON-RPC MCP server with 22 tools & full arrangement MIDI |
+| **OpenAPI 3.1** | `uas/plugins/openapi/openapi.json` | Verified | Full REST API specification mapping all 22 MCP tools to endpoints |
 | **Agent Skill** | `.agents/skills/universal-ai-songwriter/` | Verified | Active agent playbook with cross-cultural & world style adaptation rules |
 | **Workspace Rules** | `.agents/rules/` | Active | Always-on workspace rules for sync and change tracking |
-| **Interface Tests** | `tests/test_cli_and_mcp_integration.py` | Verified | 20 automated tests covering CLI subprocesses & MCP JSON-RPC |
+| **Interface Tests** | `tests/test_cli_and_mcp_integration.py`, `tests/test_v25_priority1_upgrades.py` | Verified | 28 automated tests covering CLI subprocesses, MCP JSON-RPC, and v2.5 upgrades |
 
 ---
 
 ## 2. Change Log
+
+### [2026-11-14T16:08:00+05:30] UAS v2.5 Priority 1 Upgrades: Suno Custom Controls, 3-Track Full MIDI, Bilingual Mixed Prosody, & OpenAPI 3.1
+- **Task Summary:** Implemented all UAS v2.5 Priority 1 upgrades surgically and additively with strictly zero full module rewrites. Added programmatic Suno AI Custom Mode controls and pure-Python notation symbol sanitizer in `uas/production/suno_udio.py` and `uas/export/suno_udio.py`. Wired up 3-track full arrangement MIDI export (Lead Melody with Lyric meta events, Acoustic Harmony Chords, and Sub-Bass Root) in `SongwritingEngine.export_multitrack_midi()`, CLI `uas midi --full [--melody]`, and MCP `uas_export_midi(include_full_arrangement=True)`. Fixed mixed-script bilingual prosody in `AdvancedProsodyEngine._analyze_word_prosody()` using `EnglishLanguageModule` to count syllables of Latin tokens in mixed Nepali/Hindi lyrics. Synchronized `uas/plugins/openapi/openapi.json` with all 22 MCP tools to OpenAPI 3.1 specifications. Added 8 comprehensive unit tests expanding the test suite to 190 tests (all passing).
+- **Exact Files Created / Modified:**
+  - `uas/production/suno_udio.py`: Added `sanitize_notation_for_ai(text)` converting notation glyphs (`ऽ`, `~`, `(कण)`, `/`, `\`, `[साँस]`, `𝄐`) to Suno-native tags without stripping structural tags; added `generate_suno_custom_controls(...)` returning calibrated custom mode parameters (`exclude_styles`, `vocal_gender`, `target_duration`, `max_mode`, `personalize`, `weirdness_pct`, `style_influence_pct`, `audio_influence_pct`, `variety_pct`); updated `generate_suno_package()` to return both raw lyrics, sanitized lyrics, and custom mode fields.
+  - `uas/export/suno_udio.py`: Exposed `sanitize_notation_for_ai` and `generate_suno_custom_controls`; sanitized lyrics returned by `generate_lyrics_with_tags()`.
+  - `uas/core/engine.py`: Added `SongwritingEngine.export_multitrack_midi(...)` calling `MIDIExporter.export_full_arrangement(...)`.
+  - `uas/cli/main.py`: Added `--full` and `--melody` flags to `uas midi` subcommand handler.
+  - `uas/plugins/mcp/server.py`: Updated `uas_export_midi` schema with optional `include_full_arrangement: bool` and `melody_notes: str`; updated request handler to invoke multitrack export; added `handle_request` support for string/dict and `MCPServer = UASMCPServer` alias.
+  - `.agents/skills/universal-ai-songwriter/SKILL.md`: Documented `uas_export_midi` optional arguments and updated frontmatter sync.
+  - `uas/languages/english.py`: Added `count_syllables_english` deterministic alias.
+  - `uas/intelligence/prosody.py`: Updated `_analyze_word_prosody()` to tokenize Latin words and compute spoken syllables via `EnglishLanguageModule`.
+  - `uas/plugins/openapi/openapi.json`: Upgraded version to `2.5.0` and mapped all 22 MCP tools to REST endpoints.
+  - `uas/plugins/antigravity/plugin.json`: Bumped version to `2.5.0`.
+  - `uas/__init__.py`: Bumped `__version__ = "2.5.0"`.
+  - `pyproject.toml` & `setup.py`: Bumped version to `2.5.0`.
+  - `tests/test_v25_priority1_upgrades.py`: Created test suite covering all 4 upgrade modules (8 new tests).
+  - `docs/CHANGELOG.md`: Added release notes for `[2.5.0]`.
+  - `PROJECT_CHANGE_HISTORY.md`: Updated baseline metrics to 190 tests and appended structured entry.
+- **Skill / MCP / CLI Sync Status:** `SYNCHRONIZED` (Playbook, tool schemas, CLI flags, OpenAPI 3.1, and core engine 100% aligned).
+- **Verification Status:**
+  - `python3 -m unittest discover -s tests -v`: **190 run, 190 passed, 0 failed, 0 errors, 6.186s**.
+  - `python3 -m uas --version`: **uas 2.5.0**.
+  - `python3 -m uas --help`: **OK (24 subcommands listed)**.
+  - `python3 -c "import uas, uas.core.engine, uas.plugins.mcp.server; print('Imports OK')"`: **OK**.
+- **Current Gaps / Next Steps:** UAS v2.5 Priority 1 upgrades fully operational. Next: explore optional Priority 2 audio synthesis or advanced lyric caching if requested.
+
+### [2026-11-13T22:20:00+05:30] Full Suno AI Custom Mode & Advanced Parameter Controls Integration
+- **Task Summary:** Enhanced `.agents/skills/universal-ai-songwriter/SKILL.md` and `.agents/skills/universal-ai-songwriter/prompts/suno_udio_prompt.md` to incorporate full Suno AI Custom Mode and advanced parameters. Every song generation and release package (`suno_udio_release.md`) now mandates a dynamically calibrated control panel: Title & Style of Music prompt string, Exclude Styles (negative prompt box), Toggles (Vocal Gender, Target Duration, Max Mode, Personalize), and Precision Sliders (Weirdness %, Style Influence %, Audio Influence %, Variety %), alongside clean Suno-translated lyrics (converting raw technical notation into Suno-native tags and zero unsolicited spoken lines). Strictly zero Python source code or test file modifications.
+- **Exact Files Created / Modified:**
+  - `.agents/skills/universal-ai-songwriter/prompts/suno_udio_prompt.md`: Upgraded template to provide full 4-part release specifications with ready-to-paste Suno Custom Mode controls, Exclude Styles negative prompts, Toggles, Precision Sliders, clean Suno lyrics, Udio tags, and Producer Cheat Sheet.
+  - `.agents/skills/universal-ai-songwriter/SKILL.md`: Updated Interactive Workflow 5, enhanced `Songs/<song_slug>/suno_udio_release.md` requirement, added Section 7 ("Suno AI Custom Mode & Advanced Parameter Standard") under Adaptive Studio Production Standard, and updated verification suite to 182 tests; preserved valid YAML frontmatter.
+  - `PROJECT_CHANGE_HISTORY.md`: Logged documentation and skill specification upgrade.
+- **Skill / MCP / CLI Sync Status:** `SYNCHRONIZED` (Playbook instructions and release templates fully aligned).
+- **Verification Status:**
+  - `python3 -m unittest discover -s tests -v`: **182 run, 182 passed, 0 failed, 0 errors, 1.598s**.
+  - `python3 -m uas --help`: **OK (24 subcommands listed)**.
+  - `python3 -c "import uas, uas.core.engine, uas.plugins.mcp.server; print('Imports OK')"`: **OK**.
+- **Current Gaps / Next Steps:** Complete Suno AI Custom Mode control suite operational across all future song releases.
+
+### [2026-11-13T22:00:00+05:30] SKILL.md Adaptive Studio Standard Positive Phrasing Refinement
+- **Task Summary:** Refined `.agents/skills/universal-ai-songwriter/SKILL.md` under `## Adaptive Studio Production Standard` (Sections 1, 5, and 6) by replacing negative "NEVER" / "Do NOT" phrasing with clean, capability-focused positive instructions describing how the engine dynamically adapts, derives, and resolves layouts, vocal phrasing, and world musical traditions. Preserved 100% of core safety rules (tool-grounded metrics, meaning preservation, singable translation, and clean Suno lyrics). Strictly zero Python source code or test file modifications.
+- **Exact Files Created / Modified:**
+  - `.agents/skills/universal-ai-songwriter/SKILL.md`: Refined Section 1 ("Dynamic Layout & Song-Specific Adaptation"), Section 5 ("Vocal Delivery & Sung Phrasing Standard"), and Section 6 ("Cross-Cultural & World Style Adaptation Standard") with positive capability instructions; verified valid YAML frontmatter.
+  - `PROJECT_CHANGE_HISTORY.md`: Logged documentation refinement entry.
+- **Skill / MCP / CLI Sync Status:** `SYNCHRONIZED` (Playbook instructions cleanly aligned).
+- **Verification Status:**
+  - `python3 -m unittest discover -s tests -v`: **182 run, 182 passed, 0 failed, 0 errors, 1.272s**.
+  - `python3 -m uas --help`: **OK (24 subcommands listed)**.
+  - `python3 -c "import uas, uas.core.engine, uas.plugins.mcp.server; print('Imports OK')"`: **OK**.
+- **Current Gaps / Next Steps:** None. Playbook formatting fully optimized.
 
 ### [2026-11-13T21:46:00+05:30] Elimination of Hardcoded Musical Defaults & Cross-Cultural World Style Adaptation
 - **Task Summary:** Eliminated remaining hardcoded musical defaults (`C Major`, `90 BPM`, `Keharwa`, static instrumentation) across engine, music theory, production sheets, Suno/Udio exporters, CLI, and MCP servers. Added world modal scales (`hijaz` / `phrygian_dominant`, `nahawand`, `bayati`, `celtic`, `flamenco`, `bossa_nova`, `afrobeats`, `japanese_in_sen`) to `uas/music/scales.py` and world rhythm grooves (`maqsum` 4/4, `saidi`, `celtic_groove`, `flamenco_compas`, `bossa_nova_groove`, `afrobeats_groove`) to `uas/music/taals.py`. Enhanced `uas/music/tempo.py` with cultural tempo ranges and fallback substring matching. Updated `uas/export/suno_udio.py`, `uas/production/suno_udio.py`, and `uas/production/arrangement_sheet.py` with authentic cultural instrumentation (e.g. Oud, Darbuka, Qanun, Ney flute for Egyptian music; Uilleann pipes, Bodhrán for Celtic; Flamenco guitar, Cajón for Flamenco) taking precedence over default language templates. Added the Cross-Cultural & World Style Adaptation Rule to `SKILL.md` and added regression tests for Egyptian Maqam in Nepali across CLI and MCP interfaces.

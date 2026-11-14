@@ -153,13 +153,23 @@ class UASMCPServer:
             },
             {
                 "name": "uas_export_midi",
-                "description": "Export chord progression or melody to standard MIDI (.mid) file.",
+                "description": "Export chord progression, melody, or 3-track full arrangement (Melody, Chords, Bass) to standard MIDI (.mid) file.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
                         "chords": {"type": "string", "description": "Comma-separated chords (e.g. 'C,G,Am,F')"},
                         "output_path": {"type": "string", "description": "Destination .mid file path"},
-                        "bpm": {"type": "integer", "default": 90}
+                        "bpm": {"type": "integer", "default": 90},
+                        "include_full_arrangement": {
+                            "type": "boolean",
+                            "default": False,
+                            "description": "If true, exports a 3-track SMF Type 1 file with Lead Melody+Lyrics, Chords, and Bass."
+                        },
+                        "melody_notes": {
+                            "type": "string",
+                            "default": "",
+                            "description": "Optional guide melody notes string (e.g. 'C4:1:माया,D4:1:मेरो,E4:2:हो' or 'C4:1,D4:1,E4:2') for full arrangement."
+                        }
                     },
                     "required": ["chords", "output_path"]
                 }
@@ -340,7 +350,9 @@ class UASMCPServer:
             }
         ]
 
-    def handle_request(self, request: Dict[str, Any]) -> Dict[str, Any]:
+    def handle_request(self, request: Any) -> Dict[str, Any]:
+        if isinstance(request, str):
+            request = json.loads(request)
         req_id = request.get("id")
         method = request.get("method")
         params = request.get("params", {})
@@ -494,11 +506,33 @@ class UASMCPServer:
                 elif tool_name == "uas_export_midi":
                     chord_list = [c.strip() for c in args["chords"].split(",") if c.strip()]
                     bpm = args.get("bpm", 90)
-                    out_path = self.engine.export_midi_chords(chord_list, args["output_path"], bpm)
+                    out_path = args["output_path"]
+                    if args.get("include_full_arrangement", False):
+                        melody_str = args.get("melody_notes", "")
+                        melody_tuples = []
+                        if melody_str:
+                            for item in melody_str.split(","):
+                                parts = item.strip().split(":")
+                                if len(parts) >= 2:
+                                    pitch = parts[0].strip()
+                                    beats = float(parts[1].strip())
+                                    word = parts[2].strip() if len(parts) >= 3 else None
+                                    melody_tuples.append((pitch, beats, word))
+                                elif len(parts) == 1 and parts[0]:
+                                    melody_tuples.append((parts[0].strip(), 1.0, None))
+                        else:
+                            for c in chord_list:
+                                root = c[:2] if len(c) > 1 and c[1] in ('#', 'b') else c[0]
+                                melody_tuples.append((f"{root}4", 4.0, None))
+                        path = self.engine.export_multitrack_midi(melody_tuples, chord_list, out_path, bpm)
+                        msg = f"Successfully exported 3-track full arrangement MIDI (Melody, Chords, Bass) to: {path}"
+                    else:
+                        path = self.engine.export_midi_chords(chord_list, out_path, bpm)
+                        msg = f"Successfully exported MIDI to: {path}"
                     return {
                         "jsonrpc": "2.0",
                         "id": req_id,
-                        "result": {"content": [{"type": "text", "text": f"Successfully exported MIDI to: {out_path}"}]}
+                        "result": {"content": [{"type": "text", "text": msg}]}
                     }
 
                 elif tool_name == "uas_render_notation":
@@ -696,6 +730,10 @@ class UASMCPServer:
                 err_resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(e)}}
                 sys.stdout.write(json.dumps(err_resp) + "\n")
                 sys.stdout.flush()
+
+
+# Alias for compatibility
+MCPServer = UASMCPServer
 
 
 def main():

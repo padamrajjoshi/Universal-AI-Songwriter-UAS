@@ -12,6 +12,7 @@ from typing import List, Dict, Any, Tuple, Optional
 import re
 import unicodedata
 from uas.intelligence.synonyms import AlternativeWordSuggester
+from uas.languages.english import EnglishLanguageModule
 
 
 class AdvancedProsodyEngine:
@@ -27,6 +28,7 @@ class AdvancedProsodyEngine:
 
     def __init__(self):
         self.synonym_suggester = AlternativeWordSuggester()
+        self.english_module = EnglishLanguageModule()
 
     def analyze_line_prosody(
         self,
@@ -212,6 +214,20 @@ class AdvancedProsodyEngine:
                     "has_vowel": has_matra,
                     "is_virama_ended": token.endswith(self.VIRAMA)
                 })
+            elif re.match(r'[a-zA-Z]', ch):
+                latin_token = ""
+                while i < n and re.match(r'[a-zA-Z]', chars[i]):
+                    latin_token += chars[i]
+                    i += 1
+                syl_count = self.english_module.count_syllables_english(latin_token) if hasattr(self.english_module, "count_syllables_english") else self.english_module.count_syllables(latin_token)
+                syl_count = max(1, syl_count)
+                for s_idx in range(syl_count):
+                    part = latin_token if syl_count == 1 else f"{latin_token}_{s_idx+1}"
+                    aksharas.append({
+                        "text": part,
+                        "has_vowel": True,
+                        "is_virama_ended": False
+                    })
             else:
                 i += 1
 

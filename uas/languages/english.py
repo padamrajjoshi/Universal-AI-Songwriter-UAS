@@ -131,6 +131,9 @@ class EnglishLanguageModule(BaseLanguageModule):
         words = self.split_words(text)
         return sum(self._count_word_syllables(w) for w in words)
 
+    # Deterministic alias for cross-module prosody engines
+    count_syllables_english = count_syllables
+
     def calculate_matras(self, text: str) -> int:
         """In English songwriting, beats/metrical feet are mapped 1-to-1 to stressed/unstressed syllables."""
         return self.count_syllables(text)

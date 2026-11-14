@@ -1,4 +1,4 @@
-"""Universal AI Songwriter (UAS) v2.4 - Professional Language, Musical, Creative & Real-World Validation Edition.
+"""Universal AI Songwriter (UAS) v2.5 - Professional Language, Musical, Creative & Real-World Validation Edition.
 
 Supports pure Nepali, Hindi, English, and complex bilingual/trilingual songwriting,
 syllable & matra prosody analysis with schwa deletion, rhyming intelligence,
@@ -9,7 +9,7 @@ universal music notation (Bhatkhande, Paluskar, Modern Sargam, Western Staff, Mu
 and real-world validation frameworks (Native Speaker, Real Beat, Human Creativity, Unified Dashboard).
 """
 
-__version__ = "2.4.0"
+__version__ = "2.5.0"
 __author__ = "Universal AI Songwriter Team"
 
 from uas.core.enums import (

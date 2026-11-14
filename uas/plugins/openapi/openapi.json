@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Universal AI Songwriter API",
-    "description": "REST API for Universal AI Songwriter (UAS) v2.4 - Professional Language, Musical, Creative & Real-World Validation Edition.",
-    "version": "2.4.0"
+    "description": "REST API for Universal AI Songwriter (UAS) v2.5 - Professional Language, Musical, Creative & Real-World Validation Edition.",
+    "version": "2.5.0"
   },
   "servers": [
     {
@@ -22,12 +22,22 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "idea": { "type": "string" },
-                  "language_mode": { "type": "string", "enum": ["nepali", "hindi", "english", "nepali_english", "hindi_english", "nepali_hindi", "nepali_hindi_english"] },
-                  "genre": { "type": "string" },
-                  "vocal_arrangement": { "type": "string" }
+                  "idea": {
+                    "type": "string"
+                  },
+                  "language_mode": {
+                    "type": "string"
+                  },
+                  "genre": {
+                    "type": "string"
+                  },
+                  "vocal_arrangement": {
+                    "type": "string"
+                  }
                 },
-                "required": ["idea"]
+                "required": [
+                  "idea"
+                ]
               }
             }
           }
@@ -38,7 +48,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Song"
+                  "": "#/components/schemas/Song"
                 }
               }
             }
@@ -57,11 +67,19 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "concept": { "type": "string" },
-                  "language_mode": { "type": "string" },
-                  "genre": { "type": "string" }
+                  "concept": {
+                    "type": "string"
+                  },
+                  "language_mode": {
+                    "type": "string"
+                  },
+                  "genre": {
+                    "type": "string"
+                  }
                 },
-                "required": ["concept"]
+                "required": [
+                  "concept"
+                ]
               }
             }
           }
@@ -84,10 +102,16 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "lyrics": { "type": "string" },
-                  "language_mode": { "type": "string" }
+                  "lyrics": {
+                    "type": "string"
+                  },
+                  "language_mode": {
+                    "type": "string"
+                  }
                 },
-                "required": ["lyrics"]
+                "required": [
+                  "lyrics"
+                ]
               }
             }
           }
@@ -95,6 +119,83 @@
         "responses": {
           "200": {
             "description": "Prosodic and Singability Analysis"
+          }
+        }
+      }
+    },
+    "/lyrics/improve": {
+      "post": {
+        "operationId": "improveLyrics",
+        "summary": "Meaning-preserving lyrical polish and correction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lyrics": {
+                    "type": "string"
+                  },
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "nepali"
+                  }
+                },
+                "required": [
+                  "lyrics",
+                  "types"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lyrical improvement result"
+          }
+        }
+      }
+    },
+    "/lyrics/translate": {
+      "post": {
+        "operationId": "translateLyrics",
+        "summary": "Poetic, singable, and meaning-preserving lyrics translation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lyrics": {
+                    "type": "string"
+                  },
+                  "from_language": {
+                    "type": "string"
+                  },
+                  "to_language": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "lyrics",
+                  "from_language",
+                  "to_language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Translation result with poetic metrics"
           }
         }
       }
@@ -110,11 +211,19 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "concept": { "type": "string" },
-                  "emotion": { "type": "string" },
-                  "language": { "type": "string" }
+                  "concept": {
+                    "type": "string"
+                  },
+                  "emotion": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  }
                 },
-                "required": ["concept"]
+                "required": [
+                  "concept"
+                ]
               }
             }
           }
@@ -137,10 +246,25 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "line": { "type": "string" },
-                  "bpm": { "type": "integer", "default": 85 }
+                  "line": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "default": "C"
+                  },
+                  "scale": {
+                    "type": "string",
+                    "default": "major"
+                  },
+                  "bpm": {
+                    "type": "integer",
+                    "default": 85
+                  }
                 },
-                "required": ["line"]
+                "required": [
+                  "line"
+                ]
               }
             }
           }
@@ -163,11 +287,23 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "idea": { "type": "string" },
-                  "language": { "type": "string" },
-                  "genre": { "type": "string" }
+                  "idea": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "genre": {
+                    "type": "string"
+                  },
+                  "voice": {
+                    "type": "string",
+                    "default": "baritone"
+                  }
                 },
-                "required": ["idea"]
+                "required": [
+                  "idea"
+                ]
               }
             }
           }
@@ -190,10 +326,19 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "idea": { "type": "string" },
-                  "genre": { "type": "string" }
+                  "idea": {
+                    "type": "string"
+                  },
+                  "genre": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  }
                 },
-                "required": ["idea"]
+                "required": [
+                  "idea"
+                ]
               }
             }
           }
@@ -204,6 +349,555 @@
           }
         }
       }
+    },
+    "/audio/midi": {
+      "post": {
+        "operationId": "exportMidi",
+        "summary": "Export chords, melody, or 3-track full arrangement to standard MIDI file",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chords": {
+                    "type": "string",
+                    "description": "Comma-separated chords"
+                  },
+                  "output_path": {
+                    "type": "string",
+                    "description": "Output .mid file path"
+                  },
+                  "bpm": {
+                    "type": "integer",
+                    "default": 90
+                  },
+                  "include_full_arrangement": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "melody_notes": {
+                    "type": "string",
+                    "default": ""
+                  }
+                },
+                "required": [
+                  "chords",
+                  "output_path"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MIDI export confirmation"
+          }
+        }
+      }
+    },
+    "/notation/render": {
+      "post": {
+        "operationId": "renderNotation",
+        "summary": "Render a lyrical line into Bhatkhande, Paluskar, Modern Sargam, or Western notation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "default": "C"
+                  },
+                  "system": {
+                    "type": "string",
+                    "enum": [
+                      "bhatkhande",
+                      "paluskar",
+                      "modern",
+                      "western"
+                    ],
+                    "default": "bhatkhande"
+                  }
+                },
+                "required": [
+                  "line",
+                  "notes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rendered notation string"
+          }
+        }
+      }
+    },
+    "/notation/score-package": {
+      "post": {
+        "operationId": "generateScorePackage",
+        "summary": "Generate complete 8-format score package across Indian and Western systems",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "default": "C"
+                  },
+                  "bpm": {
+                    "type": "integer",
+                    "default": 90
+                  },
+                  "taal": {
+                    "type": "string",
+                    "default": "Keharwa"
+                  }
+                },
+                "required": [
+                  "title",
+                  "line",
+                  "notes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complete score package"
+          }
+        }
+      }
+    },
+    "/notation/validate": {
+      "post": {
+        "operationId": "validateNotation",
+        "summary": "Validate notation syntax, taal boundaries, and vocal performance tags",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "default": "C"
+                  }
+                },
+                "required": [
+                  "line",
+                  "notes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notation validation report"
+          }
+        }
+      }
+    },
+    "/audio/musicxml": {
+      "post": {
+        "operationId": "exportMusicXML",
+        "summary": "Export lead sheet score with lyric bindings to MusicXML 3.1 file",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "default": "C"
+                  },
+                  "output_path": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "line",
+                  "notes",
+                  "output_path"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MusicXML export confirmation"
+          }
+        }
+      }
+    },
+    "/vocal/singer-profile": {
+      "post": {
+        "operationId": "singerProfile",
+        "summary": "Retrieve or list verified singer voice profiles, ranges, and formant limits",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "list",
+                      "get"
+                    ],
+                    "default": "list"
+                  },
+                  "singer_id": {
+                    "type": "string",
+                    "default": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Singer voice profiles"
+          }
+        }
+      }
+    },
+    "/vocal/safety-check": {
+      "post": {
+        "operationId": "vocalSafetyCheck",
+        "summary": "Check vocal range strain, breath shortages, and vowel modifications for a singer profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "default": "C"
+                  },
+                  "singer_id": {
+                    "type": "string",
+                    "default": "male_baritone"
+                  },
+                  "bpm": {
+                    "type": "integer",
+                    "default": 90
+                  }
+                },
+                "required": [
+                  "line",
+                  "notes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vocal safety evaluation result"
+          }
+        }
+      }
+    },
+    "/validation/language-ratio": {
+      "post": {
+        "operationId": "validateLanguageRatio",
+        "summary": "Calculate precise multilingual percentage distribution across 4 counting methods",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lyrics": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "word",
+                      "line",
+                      "bar",
+                      "section"
+                    ],
+                    "default": "word"
+                  }
+                },
+                "required": [
+                  "lyrics"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Multilingual ratio report"
+          }
+        }
+      }
+    },
+    "/rap/flow-analyze": {
+      "post": {
+        "operationId": "analyzeRapFlow",
+        "summary": "Audit rap cadence, bar grids, syllable density, friction, and multisyllabic rhymes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "verse_text": {
+                    "type": "string"
+                  },
+                  "bpm": {
+                    "type": "integer",
+                    "default": 90
+                  },
+                  "genre": {
+                    "type": "string",
+                    "default": "boom_bap"
+                  }
+                },
+                "required": [
+                  "verse_text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rap flow and cadence scorecard"
+          }
+        }
+      }
+    },
+    "/qc/audit": {
+      "post": {
+        "operationId": "auditQualityControl",
+        "summary": "11-Category comprehensive songwriting and linguistic quality audit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lyrics": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "nepali"
+                  },
+                  "bpm": {
+                    "type": "integer",
+                    "default": 90
+                  }
+                },
+                "required": [
+                  "lyrics"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "11-Category QC scorecard"
+          }
+        }
+      }
+    },
+    "/lyrics/improve-tiered": {
+      "post": {
+        "operationId": "improveLyricsTiered",
+        "summary": "3-Tier progressive lyrical refinement (light polish, professional refinement, creative rewrite)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lyrics": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "light_polish",
+                      "professional_refinement",
+                      "creative_rewrite"
+                    ],
+                    "default": "professional_refinement"
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "nepali"
+                  }
+                },
+                "required": [
+                  "lyrics"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tiered lyric improvement package"
+          }
+        }
+      }
+    },
+    "/audit/semantic-intent": {
+      "post": {
+        "operationId": "auditSemanticIntent",
+        "summary": "Audit semantic invariance, meaning preservation, and cultural imagery between versions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "original_lyrics": {
+                    "type": "string"
+                  },
+                  "revised_lyrics": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "nepali"
+                  }
+                },
+                "required": [
+                  "original_lyrics",
+                  "revised_lyrics"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Semantic intent audit scorecard"
+          }
+        }
+      }
+    },
+    "/validation/package": {
+      "post": {
+        "operationId": "validatePackage",
+        "summary": "Manage end-to-end v2.4 validation packages across all 3 verification frameworks",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "create",
+                      "evaluate_all",
+                      "dashboard",
+                      "export"
+                    ],
+                    "default": "create"
+                  },
+                  "package_id": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "song_title": {
+                    "type": "string",
+                    "default": "Untitled Song"
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "nepali"
+                  },
+                  "format": {
+                    "type": "string",
+                    "default": "json"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation package or evaluation result"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -211,11 +905,27 @@
       "Song": {
         "type": "object",
         "properties": {
-          "title": { "type": "string" },
-          "language_mode": { "type": "string" },
-          "genres": { "type": "array", "items": { "type": "string" } },
-          "mood": { "type": "string" },
-          "sections": { "type": "array", "items": { "type": "object" } }
+          "title": {
+            "type": "string"
+          },
+          "language_mode": {
+            "type": "string"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mood": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         }
       }
     }

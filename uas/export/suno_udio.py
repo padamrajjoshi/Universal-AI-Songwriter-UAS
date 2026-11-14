@@ -7,6 +7,7 @@ specifically tuned for AI music engines like Suno and Udio.
 from typing import List, Dict, Any
 from uas.core.models import Song, SongSection
 from uas.core.enums import SongSectionType, VocalCue
+from uas.production.suno_udio import sanitize_notation_for_ai, generate_suno_custom_controls
 
 
 class SunoUdioExporter:
@@ -78,7 +79,8 @@ class SunoUdioExporter:
         # Outro tag
         blocks.append("[Outro]\n[Melodic fade out, gentle acoustic chords]\n[Fade Out]\n[End]")
 
-        return "\n\n".join(blocks)
+        raw_lyrics = "\n\n".join(blocks)
+        return sanitize_notation_for_ai(raw_lyrics)
 
     def _map_section_tag(self, section_type: SongSectionType) -> str:
         mapping = {

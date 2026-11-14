@@ -9,16 +9,145 @@ Generates specialized, tailored production outputs for:
 """
 
 from typing import List, Dict, Any, Optional
+import re
 from uas.core.models import Song, SongSection
 from uas.core.enums import VocalCue, SongSectionType
 from uas.music.theory import MusicTheory
 
 
+def sanitize_notation_for_ai(text: str) -> str:
+    """Deterministically convert raw classical notation glyphs and ornaments into Suno-native tags and clean lyrics.
+
+    Converts:
+    - Avagraha 'ऽ' into natural phonetic vowel extensions or ellipsis ('...')
+    - Indian breath mark '[साँस]' into '[Breath]'
+    - Grace notes '(कण)' or '(कण...)' into '[Grace Note]'
+    - Meend/glide tildes '~' into '[Glide]' or natural sustain
+    - Scoops '/' and falls '\\' into clean syllables or '[Scoop]' / '[Fall]'
+    - Fermatas '𝄐' into '[Hold]'
+    - Classical ornament tags [MURKI], [GAMAK], [KHATKA], [ANDOLAN], [MEEND] into Suno [Melisma], [Vibrato], etc.
+    - Preserves structural tags like [Intro], [Verse 1], [Chorus], [Hook], [Bridge], [Outro].
+    """
+    if not text:
+        return ""
+
+    res = text
+
+    # 1. Fermata
+    res = res.replace("𝄐", "[Hold]")
+
+    # 2. Breath marks
+    res = re.sub(r'\[साँस[^\]]*\]', '[Breath]', res)
+    res = re.sub(r'\[BREATH[^\]]*\]', '[Breath]', res, flags=re.IGNORECASE)
+
+    # 3. Classical Indian ornaments to Suno-native vocal tags
+    res = re.sub(r'\[MURKI\]', '[Melisma]', res, flags=re.IGNORECASE)
+    res = re.sub(r'\[GAMAK\]', '[Vibrato]', res, flags=re.IGNORECASE)
+    res = re.sub(r'\[KHATKA\]', '[Turn]', res, flags=re.IGNORECASE)
+    res = re.sub(r'\[ANDOLAN\]', '[Vibrato]', res, flags=re.IGNORECASE)
+    res = re.sub(r'\[MEEND\]', '[Glide]', res, flags=re.IGNORECASE)
+
+    # 4. Grace notes (कण)
+    res = re.sub(r'\([^\)]*कण[^\)]*\)', '[Grace Note]', res)
+
+    # 5. Avagraha (ऽ) -> natural phonetic vowel extension / ellipsis
+    res = re.sub(r'ऽ+', '...', res)
+
+    # 6. Glide tildes (~)
+    # [~] -> [Glide]
+    res = re.sub(r'\[\s*~\s*\]', '[Glide]', res)
+    # Word-attached tildes like सपना~ -> सपना...
+    res = re.sub(r'([^\s~]+)~+', r'\1...', res)
+    # Standalone ~ -> [Glide]
+    res = re.sub(r'(?<=\s)~(?=\s)', '[Glide]', res)
+
+    # 7. Scoops and falls (/ and \)
+    res = re.sub(r'/([A-Za-z\u0900-\u097F]+)', r'[Scoop] \1', res)
+    res = re.sub(r'([A-Za-z\u0900-\u097F]+)[\\\\]', r'\1 [Fall]', res)
+
+    # 8. Clean up Komal note underlines or stray characters in lyrics (e.g. \u0952)
+    res = res.replace("\u0952", "")
+
+    # 9. Clean up multiple spaces
+    res = re.sub(r'[ \t]{2,}', ' ', res)
+
+    return res.strip()
+
+
+def generate_suno_custom_controls(
+    genre: str,
+    vocal: str,
+    is_fusion: bool = False,
+    tempo_bpm: int = 90
+) -> Dict[str, Any]:
+    """Generate dynamically calibrated Suno AI Custom Mode & Advanced Parameter settings."""
+    genre_lower = (genre or "").lower()
+    vocal_lower = (vocal or "").lower()
+
+    # 1. Negative Prompt / Exclude Styles
+    if any(w in genre_lower for w in ["acoustic", "folk", "ghazal", "classical", "sugam", "traditional", "ballad", "mountain"]):
+        exclude = "autotune, edm drops, heavy synth, distorted bass, trap hi-hats, heavy metal screaming, muddy mix, spoken monologue, synthetic brass"
+    elif any(w in genre_lower for w in ["hip_hop", "hip hop", "rap", "boom_bap", "trap", "drill", "r_and_b", "rnb", "soul"]):
+        exclude = "off-beat drums, chipmunk vocals, muddy low-end, harsh sibilance, distorted 808 clipping, acoustic folk strumming, operatic singing, unsolicited spoken dialogue"
+    else:
+        exclude = "lo-fi hiss, muffled vocals, robotic vocoder, discordant strings, chaotic tempo shifts, abrupt ending, spoken monologue"
+
+    # 2. Vocal Gender
+    if "female" in vocal_lower:
+        vocal_gender = "Female"
+    elif any(w in vocal_lower for w in ["duet", "male_female", "male and female", "both"]):
+        vocal_gender = "Duet (Male & Female)"
+    else:
+        vocal_gender = "Male"
+
+    # 3. Target Duration
+    if tempo_bpm >= 105 and not any(w in genre_lower for w in ["ghazal", "ballad", "classical"]):
+        target_duration = "2:45 – 3:30"
+    elif any(w in genre_lower for w in ["ballad", "ghazal", "classical", "sugam", "story", "epic"]):
+        target_duration = "3:30 – 4:30"
+    else:
+        target_duration = "3:00 – 3:45"
+
+    # 4. Toggles
+    max_mode = True
+    personalize = False
+
+    # 5. Precision Sliders
+    if is_fusion or any(w in genre_lower for w in ["fusion", "maqam", "experimental", "cross", "hybrid"]):
+        weirdness_pct = 35
+    elif any(w in genre_lower for w in ["pop", "commercial", "radio", "ballad"]):
+        weirdness_pct = 20
+    else:
+        weirdness_pct = 25
+
+    style_influence_pct = 75
+    audio_influence_pct = "N/A (Text-to-Audio)"
+
+    if is_fusion or any(w in genre_lower for w in ["fusion", "progressive", "maqam", "cinematic", "epic"]):
+        variety_pct = 45
+    elif any(w in genre_lower for w in ["pop", "dance", "electronic", "trap"]):
+        variety_pct = 25
+    else:
+        variety_pct = 35
+
+    return {
+        "exclude_styles": exclude,
+        "vocal_gender": vocal_gender,
+        "target_duration": target_duration,
+        "max_mode": max_mode,
+        "personalize": personalize,
+        "weirdness_pct": weirdness_pct,
+        "style_influence_pct": style_influence_pct,
+        "audio_influence_pct": audio_influence_pct,
+        "variety_pct": variety_pct
+    }
+
+
 class AdvancedAIPromptEngine:
     """Generates distinct, production-tailored specifications for AI music engines and human collaborators."""
 
-    def generate_suno_package(self, song: Song, key: str = "C Major", bpm: int = 90) -> Dict[str, str]:
-        """Format prompt and lyrics specifically for Suno AI generation."""
+    def generate_suno_package(self, song: Song, key: str = "C Major", bpm: int = 90) -> Dict[str, Any]:
+        """Format prompt and lyrics specifically for Suno AI generation with Custom Mode controls."""
         custom_genre = song.metadata.get("custom_genre") if hasattr(song, "metadata") and song.metadata else None
         if custom_genre:
             genres = custom_genre.replace("_", " ").title()
@@ -64,9 +193,31 @@ class AdvancedAIPromptEngine:
             lyrics_blocks.append(f"{header}\n{lines_str}")
         lyrics_blocks.append("[Outro]\n[Fade Out]\n[End]")
 
+        raw_lyrics = "\n\n".join(lyrics_blocks)
+        sanitized_lyrics = sanitize_notation_for_ai(raw_lyrics)
+
+        is_fusion = "fusion" in genres.lower() or any(w in style_context for w in ["maqam", "egypt", "celt", "flamenc", "cross"])
+        custom_controls = generate_suno_custom_controls(
+            genre=genres,
+            vocal=v_raw,
+            is_fusion=is_fusion,
+            tempo_bpm=bpm
+        )
+
         return {
             "style_of_music_prompt": style_prompt,
-            "lyrics_box_content": "\n\n".join(lyrics_blocks),
+            "lyrics_box_content": raw_lyrics,
+            "sanitized_lyrics": sanitized_lyrics,
+            "exclude_styles": custom_controls["exclude_styles"],
+            "vocal_gender": custom_controls["vocal_gender"],
+            "target_duration": custom_controls["target_duration"],
+            "max_mode": custom_controls["max_mode"],
+            "personalize": custom_controls["personalize"],
+            "weirdness_pct": custom_controls["weirdness_pct"],
+            "style_influence_pct": custom_controls["style_influence_pct"],
+            "audio_influence_pct": custom_controls["audio_influence_pct"],
+            "variety_pct": custom_controls["variety_pct"],
+            "custom_controls": custom_controls,
             "disclaimer": "Note: AI music engines like Suno follow broad style and tag directives; exact pitch and chord voicings may vary."
         }
 

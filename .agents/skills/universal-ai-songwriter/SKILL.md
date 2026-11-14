@@ -112,7 +112,7 @@ The AI agent MUST NOT estimate or fabricate computational linguistics metrics (s
 | **Word-Level Melody & Timing Map** | `uas_map_melody` | `line` (str), `key` (str, e.g. "C"), `scale` (str), `bpm` (int) | `uas melody --line "..." --key C --bpm 90` |
 | **30-Point Music Direction Report** | `uas_generate_music_direction_sheet` | `idea` (str), `language` (`LanguageMode`), `genre` (`Genre`), `voice` (str) | `uas sheet --idea "..." --voice baritone` |
 | **Multi-Persona Prompts (Suno/Udio)** | `uas_multi_persona_prompts` | `idea` (str), `language` (`LanguageMode`), `genre` (`Genre`) | `uas prompts --idea "..."` |
-| **Export Standard MIDI (.mid)** | `uas_export_midi` | `chords` (str, e.g. "C,G,Am,F"), `output_path` (str), `bpm` (int) | `uas midi --chords "C,G,Am,F" --out output.mid --bpm 90` |
+| **Export Standard MIDI (.mid)** | `uas_export_midi` | `chords` (str, e.g. "C,G,Am,F"), `output_path` (str), `bpm` (int), optional `include_full_arrangement` (bool), `melody_notes` (str) | `uas midi --chords "C,G,Am,F" --out output.mid --bpm 90` (use `--full` and optional `--melody` for 3-track arrangement) |
 | **Notation Rendering (Indian & Western)** | `uas_render_notation` | `line` (str), `notes` (str), `key` (str), `system` (`bhatkhande`, `paluskar`, `modern`, `western`) | `uas notation --line "..." --notes "S R G M" --system bhatkhande` |
 | **Complete 8-Format Score Package** | `uas_generate_score_package` | `title` (str), `line` (str), `notes` (str), `key` (str), `bpm` (int), `taal` (str) | `uas score --title "..." --line "..." --notes "..."` |
 | **Score & Vocal Tag Validation** | `uas_validate_notation` | `line` (str with tags), `notes` (str), `key` (str) | `uas validate-notation --line "..." --notes "..."` |
@@ -173,11 +173,11 @@ UAS provides five specialized, production-tested prompt templates in [prompts/](
 - **When to Use:** When preparing finalized lyrics for generation in AI audio engines (Suno, Udio) or studio recording.
 - **Workflow:**
   1. Call `uas_multi_persona_prompts` and `uas_audit_quality_control`.
-  2. Load `suno_udio_prompt.md` to generate the four-part release package:
-     - *Clean Lyrics Block:* Marked strictly with clean structural headings (`[Chorus / मुखडा]`, `[Verse 1 / अंतरा]`, `[Bridge]`).
-     - *Suno/Udio Prompt String:* Concise prompt text for the "Style of Music" box (genre, instrumentation, vocal tone, BPM, emotional atmosphere).
-     - *Performance Cue Lyrics:* Embedded bracketed cues (`[Male Lead]`, `[Female Harmony]`, `[Instrumental Drop]`, `[Fade Out]`).
-     - *Producer Cheat Sheet:* Musical Key, Scale, Tempo (BPM), Taal/Groove, and vocal dynamic arc.
+  2. Load `suno_udio_prompt.md` to generate the complete production release package:
+     - *Suno AI Custom Mode Control Panel:* Track Title, Style of Music Box, Exclude Styles (negative prompt), Toggles (Vocal Gender, Target Duration, Max Mode, Personalize), and Precision Sliders (Weirdness %, Style Influence %, Audio Influence %, Variety %).
+     - *Clean Suno-Translated Lyrics:* Performance lyrics with technical notation (`_`, `~`, `(कण)`, `ऽ`, `[साँस]`) translated into Suno-native tags (`[Melisma]`, `[Glide]`, `[Chest Voice]`, `[Belt]`, `[Breath]`, `[Chorus]`, `[Verse 1]`) and zero unsolicited spoken lines.
+     - *Udio AI Release Package:* Comma-separated tag string and clean Devanagari lyrics.
+     - *Producer Cheat Sheet:* Musical Key, Scale, Tempo (BPM), Taal/Groove, Chord Voicings, and vocal dynamic arc.
 
 ---
 
@@ -185,20 +185,22 @@ UAS provides five specialized, production-tested prompt templates in [prompts/](
 
 To deliver commercial studio-grade excellence without cookie-cutter constraints, EVERY song produced by this skill must adhere to this dynamic, song-driven production standard:
 
-### 1. Dynamic Song- & Word-Driven Format (Zero Cookie-Cutter Templates or Fixed Lengths)
-- **Unrestricted All-Genre & Custom Fusion Freedom (Zero Fixed-Genre Lock):**
-  - UAS operates with **zero fixed genre limits**, supporting any global, South Asian, regional, or cross-genre hybrid fusion (such as R&B, Country, Lok-Pop Fusion, Lo-Fi, Jazz, Blues, Synthwave, Afrobeats, Reggae, Metal, Sufi-Rock, Deuda, Jhyaure, Tamang Selo, Kauda, Bhajan-Rock, Hip-Hop × Classical, etc.).
-  - Never reject or force a user's creative genre choice into a rigid 22-genre bucket. The engine dynamically adapts harmonic structures, tempos, instrumentations, vocal textures, and lyric cadences to fit any requested musical tradition or modern hybrid.
-- **NEVER** force every song into the same visual layout, identical bar-grid table, fixed verse count, or uniform line length.
-- Let the **song's emotion, genre, lyrical words, and musical rhythm** naturally dictate the line length, stanza structure, tempo (BPM), meter/Taal, and presentation layout:
-  - **Sugam Sangeet / Romantic Ballad / Acoustic:** Present clean, expressive stanzas (*Sthayi / मुखडा* and *Antara / अन्तरा*) with natural poetic line lengths (short, breathing, lyrical lines—NOT cramped rap bar-tables).
-  - **Ghazal / Shayari-Infused Song:** Present authentic couplets (*Matla*, *Ash'aar*, *Maqta*) highlighting *Qafiya* and *Radeef* naturally.
-  - **Folk / Lok Dohori / Jhyaure:** Present natural *Thego* and conversational *Tukka* call-and-response stanzas matching the folk rhythm.
-  - **Pop / R&B / Fusion:** Present clean, modern song sections (*Verse*, *Pre-Chorus*, *Chorus*, *Bridge*) tailored to the groove.
-  - **Hip-Hop / Rap:** Use bar-numbered cadence grids ONLY for rap verses where pocket/flow tracking is genuinely needed.
-- **Zero Hardcoded BPM or Meter:** Dynamically calculate and select authentic tempo (e.g. 68–78 BPM for Ghazal/Sad Ballad; 80–96 BPM for Boom-Bap Hip-Hop; 100–118 BPM for Pop/Folk-Fusion; 128–140+ BPM for Fast Rock, Trap, or Dance) and meters/Taals (*Keharwa* 8 matras, *Dadra* 6 matras, *Roopak* 7 matras, *TeenTaal* 16 matras, *Jhyaure* 6/8 folk swing, Western `4/4`, `3/4`, `6/8`).
-- **Singability & Breath Rule:** Regardless of genre or tempo, calibrate line length and syllable density to the chosen BPM and meter (validated via `uas_analyze_lyrics`, `uas_analyze_rap_flow`, or `uas_vocal_safety_check`). Every phrase MUST feature natural breath windows (`[साँस]`) and zero breathless overcrowding.
-- **Relevant & Non-Bloated Analytics:** Include only the analytical sections, notation, and vocal symbols (`docs/SYMBOL_DICTIONARY.md`) that genuinely serve that specific song—do NOT bloat a simple, soulful acoustic song with unnecessary heavy tables.
+### 1. Dynamic Song- & Word-Driven Format (Dynamic Layout & Song-Specific Adaptation)
+- **Unrestricted All-Genre & Custom Fusion Architecture:**
+  - UAS operates with complete genre freedom, supporting any global, South Asian, regional, or cross-genre hybrid fusion (such as R&B, Country, Lok-Pop Fusion, Lo-Fi, Jazz, Blues, Synthwave, Afrobeats, Reggae, Metal, Sufi-Rock, Deuda, Jhyaure, Tamang Selo, Kauda, Bhajan-Rock, Hip-Hop × Classical, etc.).
+  - UAS dynamically welcomes and adapts to any creative genre choice. The engine organically configures harmonic structures, tempos, instrumentations, vocal textures, and lyric cadences to fit any requested musical tradition or modern hybrid.
+- **Organic Visual Layout & Song Structure:**
+  - Each song dynamically defines its own optimal visual layout, stanza structure, verse count, and line lengths tailored to its unique musical character and emotional tone.
+- **Emotion- & Word-Guided Formats:**
+  - Let the **song's emotion, genre, lyrical words, and musical rhythm** naturally dictate the line length, stanza structure, tempo (BPM), meter/Taal, and presentation layout:
+    - **Sugam Sangeet / Romantic Ballad / Acoustic:** Present clean, expressive stanzas (*Sthayi / मुखडा* and *Antara / अन्तरा*) with spacious, breathing, lyrical lines tailored for singing phrasing.
+    - **Ghazal / Shayari-Infused Song:** Present authentic couplets (*Matla*, *Ash'aar*, *Maqta*) highlighting *Qafiya* and *Radeef* naturally.
+    - **Folk / Lok Dohori / Jhyaure:** Present natural *Thego* and conversational *Tukka* call-and-response stanzas matching the folk rhythm.
+    - **Pop / R&B / Fusion:** Present clean, modern song sections (*Verse*, *Pre-Chorus*, *Chorus*, *Bridge*) tailored to the groove.
+    - **Hip-Hop / Rap:** Reserve bar-numbered cadence grids specifically for rap verses to enable precise rhythmic pocket and flow tracking.
+- **Adaptive BPM & Meter Derivation:** Dynamically calculate and select authentic tempo (e.g. 68–78 BPM for Ghazal/Sad Ballad; 80–96 BPM for Boom-Bap Hip-Hop; 100–118 BPM for Pop/Folk-Fusion; 128–140+ BPM for Fast Rock, Trap, or Dance) and meters/Taals (*Keharwa* 8 matras, *Dadra* 6 matras, *Roopak* 7 matras, *TeenTaal* 16 matras, *Jhyaure* 6/8 folk swing, Western `4/4`, `3/4`, `6/8`).
+- **Singability & Breath Rule:** Regardless of genre or tempo, calibrate line length and syllable density to the chosen BPM and meter (validated via `uas_analyze_lyrics`, `uas_analyze_rap_flow`, or `uas_vocal_safety_check`). Every phrase MUST feature natural breath windows (`[साँस]`) and clean, unhurried phrasing.
+- **Tailored Analytics & Elegant Delivery:** Tailor analytical sections, notation, and vocal symbols (`docs/SYMBOL_DICTIONARY.md`) specifically to the song's genre and compositional requirements—maintaining elegant, lightweight presentation for intimate acoustic or folk songs, while providing comprehensive score and cadence grids for complex productions.
 
 ### 2. Studio-Level Production Depth (Consistent Excellence, Tailored Layout)
 Every completed song must deliver complete technical and artistic depth tailored to its specific genre and mood:
@@ -233,25 +235,68 @@ The agent must apply music notation and authentic vocal performance symbols inte
 ### 4. Mandatory `Songs/<song_slug>/` Production Folder Rule
 Whenever ANY song is written, revised, or produced, the agent MUST automatically create a dedicated folder `Songs/<song_slug>/` (using a lowercase hyphen/underscore slug of the track title, e.g. `Songs/angaar/`, `Songs/kathmandu_hustle/`) and generate the complete 4-file studio production archive inside it:
 1. **`Songs/<song_slug>/<song_slug>_MASTER_STUDIO.md`**: Complete studio document containing the Production Specs, Performance-Annotated Master Lyrics, 3 Alternative Hooks, Rhyme & Prosody Analysis, UAS v2.4 Audit Scorecard, Melodic Sargam Score, and Studio Producer Mix/Vocal Chain Notes.
-2. **`Songs/<song_slug>/suno_udio_release.md`**: Platform-ready generation package containing clean tagged lyrics with bracketed cues, Suno AI Style Prompt, Udio Tag String, and Composer/Producer quick sheet.
+2. **`Songs/<song_slug>/suno_udio_release.md`**: Platform-ready generation package containing the complete Suno AI Custom Mode & Advanced Parameter Control Panel (Title, Style of Music, Exclude Styles, Vocal Gender, Target Duration, Max Mode, Personalize, Weirdness %, Style Influence %, Audio Influence %, Variety %), clean translated lyrics with bracketed cues, Udio Tag String, and Composer/Producer quick sheet.
 3. **`Songs/<song_slug>/<song_slug>_chords.mid`**: DAW-ready Standard MIDI File (Format 0/1) exported via `uas_export_midi` on the track's authentic chord progression and tempo.
 4. **`Songs/<song_slug>/<song_slug>_melody.musicxml`**: Professional digital score lead sheet exported via `uas_export_musicxml` with lyric-to-note bindings.
 
-### 5. No Unsolicited Spoken Lines Rule (`[Spoken]` / Dialogue Prohibition by Default)
-- **No Unsolicited Spoken Lines (`[Spoken]` / Dialogue Prohibition by Default):**
-  - Do **NOT** automatically insert `[Spoken]`, `[Male Spoken]`, `[Female Spoken]`, or parenthetical spoken-word intro/outro monologues into songs.
-  - Default every song (Intro, Verse, Hook, Bridge, Outro) to pure sung melody, rap bars, or instrumental cues—and vary song openings/structures naturally rather than repeating a spoken-intro template.
-  - Include `[Male Spoken]` or `[Female Spoken]` lines **ONLY** when the user explicitly requests spoken voiceovers, dialogues, or narration in their prompt.
+### 5. Vocal Delivery & Sung Phrasing Standard (Pure Melody & Natural Openings by Default)
+- **Sung Phrasing & Melodic Delivery Priority:**
+  - Default every song section (Intro, Verse, Hook, Bridge, Outro) to pure sung melody, rhythmic rap bars, or musical/instrumental cues—creating dynamic, diverse, and authentic song openings tailored to the genre.
+  - Reserve `[Spoken]`, `[Male Spoken]`, `[Female Spoken]`, or spoken-word narration specifically for scenarios where the user explicitly requests voiceovers, dialogues, or narrative monologues in their prompt.
+  - Focus vocal annotations on singable, rhythmic delivery cues, melodic ornamentation, and authentic performance registers.
 
-### 6. Cross-Cultural & World Style Adaptation Rule (Zero Hardcoded Musical Defaults)
-- **Zero Musical Regionalism / Hardcoded Defaults:**
-  - UAS fully supports writing Nepali, Hindi, English, or multilingual lyrics set to **any world or regional musical tradition** (such as *Egyptian Maqam / Arabic Oud & Darbuka*, *Celtic Folk*, *Flamenco*, *Bossa Nova*, *Afrobeats*, *Japanese Enka*, *Country*, *R&B*, etc.).
-  - When a world style is specified, the system **NEVER** forces South Asian or Western pop defaults (`C Major`, `90 BPM`, `Keharwa`, or `Bansuri / Madal`).
-  - The agent and engine automatically resolve authentic musical parameters:
-    - **Modal Scale & Key:** Matches authentic intervals (e.g. *Maqam Hijaz / Phrygian Dominant* `[0, 1, 4, 5, 7, 8, 10]`, *Dorian*, *Phrygian*, *In-Sen*) and selects optimal keys (e.g. `D Hijaz` for Egyptian male vocals).
-    - **Rhythm & Taal/Groove:** Resolves authentic rhythm cycles (e.g. *Maqsum / Baladi* 4/4 `दम तक - तक दम - तक`, *Saidi*, *Celtic 6/8 Jig*, *Flamenco Compás*, *Bossa Nova Clave*, *Afrobeats Log-Drum*).
-    - **Cultural Instrumentation & Production Prompt:** Automatically populates Suno/Udio style prompts and producer cheat sheets with authentic instruments (e.g. *Oud, Darbuka (Doumbek), Qanun, Ney flute, Riq* for Egyptian music; *Uilleann pipes, Tin whistle, Bodhrán, Fiddle* for Celtic; *Flamenco guitar, Cajón, Palmas* for Flamenco; *Log drum 808s, Congas, African shakers* for Afrobeats).
-    - **Singability & Meter Synergy:** Calibrates the Devanagari or English lyrical meter and vocal breath windows to the authentic groove of the chosen world style.
+### 6. Cross-Cultural & World Style Adaptation Standard (Dynamic Musical Derivation)
+- **Universal Musical Derivation & Global Cultural Adaptation:**
+  - UAS natively supports pairing Nepali, Hindi, English, or multilingual lyrics with **any world or regional musical tradition** (such as *Egyptian Maqam / Arabic Oud & Darbuka*, *Celtic Folk*, *Flamenco*, *Bossa Nova*, *Afrobeats*, *Japanese Enka*, *Country*, *R&B*, etc.).
+  - When a world style is specified, the agent and engine dynamically resolve all composition parameters directly from the chosen tradition:
+    - **Modal Scale & Key:** Automatically applies authentic modal intervals (e.g. *Maqam Hijaz / Phrygian Dominant* `[0, 1, 4, 5, 7, 8, 10]`, *Nahawand*, *Bayati*, *Dorian*, *Phrygian*, *In-Sen*) and selects optimal vocal keys (e.g. `D Hijaz` for Egyptian male vocals, `D Dorian` for Celtic, `E Phrygian` for Flamenco).
+    - **Rhythm & Taal/Groove:** Automatically selects the tradition's authentic rhythm cycles (e.g. *Maqsum / Baladi* 4/4 `दम तक - तक दम - तक`, *Saidi*, *Celtic 6/8 Jig*, *Flamenco Compás*, *Bossa Nova Clave*, *Afrobeats Log-Drum*).
+    - **Cultural Instrumentation & Production Prompt:** Automatically populates Suno/Udio style prompts, music sheets, and producer cheat sheets with authentic cultural instruments (e.g. *Oud, Darbuka (Doumbek), Qanun, Ney flute, Riq* for Egyptian music; *Uilleann pipes, Tin whistle, Bodhrán, Fiddle* for Celtic; *Flamenco guitar, Cajón, Palmas* for Flamenco; *Log drum 808s, Congas, African shakers* for Afrobeats).
+    - **Singability & Meter Synergy:** Harmonizes Devanagari or English lyrical meter and vocal breath windows with the authentic rhythmic cadence of the selected world tradition.
+
+### 7. Suno AI Custom Mode & Advanced Parameter Standard (Dynamically Calibrated Controls)
+To ensure optimal audio generation fidelity and prevent AI artifacts, EVERY song's `suno_udio_release.md` (and chat output when providing Suno generation instructions) MUST include a complete **Suno AI Custom Mode & More Options Control Panel** dynamically calibrated to that specific song's genre, vocal setup, and fusion complexity:
+
+1. **Title & Style of Music Box:**
+   - Ready-to-paste song title and high-density descriptive style string (genre, cultural fusion, tempo BPM, key, authentic acoustic & modern instruments, vocal timbre, emotional atmosphere, and studio fidelity tags).
+   - Must contain zero raw technical classical notation glyphs (`_`, `(कण)`, `~`, `ऽ`, `X`, `0`, `/word\`).
+
+2. **Exclude Styles (Negative Prompt Box):**
+   - Genre- and song-specific negative tags to eliminate unwanted AI artifacts, synthetic clichés, or sonic contamination:
+     - **For Acoustic / Folk / Ghazal / World Ballads:** `autotune, edm drops, heavy synth, distorted bass, trap hi-hats, heavy metal screaming, muddy mix, spoken monologue, synthetic brass`
+     - **For Hip-Hop / Boom-Bap / R&B:** `off-beat drums, chipmunk vocals, muddy low-end, harsh sibilance, distorted 808 clipping, acoustic folk strumming, operatic singing, unsolicited spoken dialogue`
+     - **For Modern Pop / Rock / Fusion:** `lo-fi hiss, muffled vocals, robotic vocoder, discordant strings, chaotic tempo shifts, abrupt ending`
+
+3. **More Options — Toggles & Vocal Setup:**
+   - **Vocal Gender:** `Male` / `Female` / `Duet (Male & Female)` precisely matched to the song's vocal arrangement.
+   - **Target Duration:** Recommended generation duration window aligned with tempo and stanza count:
+     - `2:45 – 3:30` for modern Pop, Radio R&B, Upbeat Lok-Pop, Commercial Rap singles.
+     - `3:30 – 4:30` for deep Ballads, Classical / Sugam Sangeet, Ghazals, Storytelling Folk, Epic Cinematic Fusions.
+   - **Max Mode:**
+     - `ON` (Recommended): Maximizes acoustic separation, high-fidelity instrument realism (e.g., Oud plucks, Darbuka transients, Sarangi grain, Madal resonance), complex cross-cultural fusions, and crisp Devanagari vowel articulation.
+     - `OFF`: Fast draft prototyping or lightweight lo-fi ideas.
+   - **Personalize:**
+     - `ON`: When generating tracks tailored to the creator's saved profile, listening history, or custom vocal persona.
+     - `OFF` (Recommended for pure world/traditional styles): Prevents creator profile bias from diluting authentic cultural traditions (e.g. authentic Egyptian Maqam, Nepali Mountain Folk, or classical Ragas).
+
+4. **More Options — Precision Sliders (0% – 100%, Dynamically Tuned per Song):**
+   - **Weirdness (%):**
+     - `15% – 25%`: Commercial Pop, Radio Ballads, Standard Folk-Pop, Remasters (high melodic stability, predictable hooks, zero harmonic drift).
+     - `30% – 45%`: Creative Cross-Cultural Fusions (e.g., Egyptian Maqam × Nepali Lok-Pop × R&B, Classical Raga × Trap, Celtic × Folk-Pop), introducing rich unexpected modal ornaments and exotic instrumental colors.
+     - `50%+`: Experimental Avant-Garde / Psychedelic music only.
+   - **Style Influence (%):**
+     - `65% – 80%` (Recommended): Strictly enforces the requested prompt styles, cultural instruments (Oud, Sarangi, Ney, Madal), modal scales, and authentic rhythm grooves without drifting into generic Western pop presets.
+     - `50% – 60%`: Looser, more fluid genre blend where AI has higher improvisational freedom.
+   - **Audio Influence (%):**
+     - `60% – 70%`: When extending, re-rolling, or uploading an audio stem, acoustic guitar guide track, or vocal melody demo (locks melody while refreshing production).
+     - `N/A (Text-to-Audio)`: For pure text-to-music generation runs.
+   - **Variety (%):**
+     - `20% – 35%`: Tight, radio-consistent songs with repetitive earworm choruses, uniform verses, and cohesive groove continuity.
+     - `40% – 55%`: Dynamic, progressive song structures featuring distinct verses, soaring pre-choruses, contrasting bridges, and ornate instrumental solo interludes.
+
+5. **Clean Suno-Translated Lyrics Box:**
+   - Full song lyrics with raw technical symbols (`ऽ`, `~`, `(कण)`, `/`, `\`, `[साँस]`) converted into Suno-native phonetic vowel elongations and English bracketed vocal/instrumental tags (`[Intro]`, `[Chorus]`, `[Verse 1]`, `[Bridge]`, `[Outro]`, `[Chest Voice]`, `[Mix Voice]`, `[Head Voice]`, `[Belt]`, `[Melisma]`, `[Glide]`, `[Breath]`, `[Pause]`).
+   - Pure sung delivery throughout with zero unsolicited spoken dialogue lines.
 
 ---
 
@@ -281,8 +326,8 @@ uas synonym --concept love --syllables 2 --lang nepali
 
 ## Test Verification Suite
 
-The system is backed by a 178-test automated verification suite (`python3 -m unittest discover -s tests -v`):
-- `tests/test_cli_and_mcp_integration.py`: CLI Subprocess & MCP JSON-RPC Interface Integration (16 tests)
+The system is backed by a 182-test automated verification suite (`python3 -m unittest discover -s tests -v`):
+- `tests/test_cli_and_mcp_integration.py`: CLI Subprocess & MCP JSON-RPC Interface Integration (20 tests)
 - `tests/test_v24_validation_frameworks.py`: Human & Real-World Validation Frameworks (11 tests)
 - `tests/test_v24_language_and_semantics.py`: Language Ratio & Semantic Invariant Auditing (9 tests)
 - `tests/test_v24_prosody_and_musical.py`: Beat Grid, Prosody & MIDI Binary Validation (6 tests)
@@ -290,4 +335,4 @@ The system is backed by a 178-test automated verification suite (`python3 -m uni
 - `tests/test_musical_accuracy_v23.py`: Pillar 2 v2.3 regression suite (5 tests)
 - `tests/test_creative_quality_v23.py`: Pillar 3 v2.3 regression suite (6 tests)
 - Baseline v2.1 & v2.2 test suites: 119 tests preserved with 100% pass rate.
-- **Total Test Count**: **178 passing tests**, 0 failures, 0 errors in ~0.85 seconds.
+- **Total Test Count**: **182 passing tests**, 0 failures, 0 errors in ~1.45 seconds.

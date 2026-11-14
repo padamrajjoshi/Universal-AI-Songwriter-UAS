@@ -4,7 +4,7 @@ Provides unified API connecting linguistic models, musical composition,
 vocal technique, 30-point music direction reports, MIDI generation, and Suno/Udio prompts.
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from uas.core.enums import (
     LanguageMode,
     Genre,
@@ -360,6 +360,23 @@ class SongwritingEngine:
     ) -> str:
         """Export chord progression block chords to a valid Standard MIDI File (.mid)."""
         return self.midi_exporter.export_chords_to_file(chord_names, output_file_path, bpm, beats_per_chord)
+
+    def export_multitrack_midi(
+        self,
+        melody_notes: List[Tuple[str, float, Optional[str]]],
+        chord_names: List[str],
+        output_file_path: str,
+        bpm: int = 90,
+        time_signature: Tuple[int, int] = (4, 4)
+    ) -> str:
+        """Export a 3-track SMF Type 1 MIDI file (Track 1: Melody+Lyrics, Track 2: Chords, Track 3: Bass)."""
+        return self.midi_exporter.export_full_arrangement(
+            melody=melody_notes,
+            chords=chord_names,
+            file_path=output_file_path,
+            bpm=bpm,
+            time_sig=time_signature
+        )
 
     def generate_multi_persona_prompts(
         self,
